@@ -30,6 +30,11 @@ test.describe("Login", () => {
     );
   });
 
+  test("performance glitch user is redirected to inventory page despite slow response", async ({ page }) => {
+    await loginPage.login(users.PERFORMANCE_GLITCH_USER.username, users.PERFORMANCE_GLITCH_USER.password);
+    await expect(page).toHaveURL(/inventory\.html/, { timeout: 10000 }); // Increase timeout for performance glitch user
+  });
+
   for (const logindata of invalidLogins) {
     test(`shows error for ${logindata.case}`, async ({ page }) => {
       await loginPage.login(logindata.username, logindata.password);
