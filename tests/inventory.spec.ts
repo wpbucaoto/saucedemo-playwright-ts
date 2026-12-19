@@ -34,4 +34,27 @@ test.describe("Inventory Page", () => {
         expect(itemNamesArray).toEqual(sortedItemNamesArray);
     });
 
+    test('sorts by price low to high', async () => {
+        // Select 'lohi' in the sort dropdown and Read all item prices
+        await inventoryPage.sortBy('lohi');
+        const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
+        // Convert the price strings to numbers for comparison
+        const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
+        // Verify the item Prices are sorted in ascending order by making a sorted copy and expect toEqual the original list
+        const sortedItemPricesNumbers = [...itemPricesNumbers].sort((a, b) => a - b);
+        expect(itemPricesNumbers).toEqual(sortedItemPricesNumbers);
+    });
+
+
+    test('sorts by price high to low', async () => {
+        // Select 'hilo' in the sort dropdown and Read all item prices
+        await inventoryPage.sortBy('hilo');
+        const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
+        // Convert the price strings to numbers for comparison
+        const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
+        // Verify the item Prices are sorted in descending order by making a sorted copy and expect toEqual the original list
+        const sortedItemPricesNumbers = [...itemPricesNumbers].sort((a, b) => b - a);
+        expect(itemPricesNumbers).toEqual(sortedItemPricesNumbers);
+    });
+
 })
