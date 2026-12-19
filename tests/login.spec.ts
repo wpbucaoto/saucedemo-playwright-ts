@@ -24,9 +24,8 @@ test.describe("Login", () => {
     // Fill in the username and password fields with locked out credentials.
     await loginPage.login(users.LOCKED_OUT_USER.username, users.LOCKED_OUT_USER.password);
     // Expect an error message to be visible for locked out user and to contain a meaningful message.
-    const errorMessage = page.getByTestId("error");
-    await expect(errorMessage).toBeVisible();
-    await expect(errorMessage).toHaveText(
+    await expect(loginPage.errorMessage).toBeVisible();
+    await expect(loginPage.errorMessage).toHaveText(
       /Epic sadface: Sorry, this user has been locked out\./,
     );
   });
@@ -34,9 +33,8 @@ test.describe("Login", () => {
   for (const logindata of invalidLogins) {
     test(`shows error for ${logindata.case}`, async ({ page }) => {
       await loginPage.login(logindata.username, logindata.password);
-      const errorMessage = page.getByTestId("error");
-      await expect(errorMessage).toBeVisible();
-      await expect(errorMessage).toHaveText(logindata.expectedErrorMessage);
+      await expect(loginPage.errorMessage).toBeVisible();
+      await expect(loginPage.errorMessage).toHaveText(logindata.expectedErrorMessage);
     });
   }
 });
