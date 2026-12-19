@@ -1,14 +1,16 @@
+import { PASSWORD } from './users.ts';
+
 export const invalidLogins = [
   {
     case: 'invalid username and password',
     username: 'invalid_user',
-    password: 'secret_sauce',
+    password: PASSWORD,
     expectedErrorMessage: 'Epic sadface: Username and password do not match any user in this service',
   },
   {
     case: 'empty username',
     username: '',
-    password: 'secret_sauce',
+    password: PASSWORD,
     expectedErrorMessage: 'Epic sadface: Username is required',
   },
   {
