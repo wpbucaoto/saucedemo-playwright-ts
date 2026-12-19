@@ -11,8 +11,8 @@ export class InventoryPage {
         this.itemNames = page.getByTestId('inventory-item-name');
     }
 
-    async sortBy(option: string) {
+    async sortBy(option: 'az' | 'za' | 'lohi' | 'hilo') {
         await this.sortDropdown.selectOption(option);
     }
-    
+
 }
