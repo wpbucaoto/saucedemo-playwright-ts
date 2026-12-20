@@ -25,20 +25,12 @@ test.describe("Cart Functionality", () => {
   });
 
   test("add items to the cart and see it in the cart", async ({ page }) => {
-    const firstItem = inventoryPage.inventoryItem.first();
-    const firstItemName = await firstItem
-      .getByTestId("inventory-item-name")
-      .innerText();
-    await firstItem.getByRole("button", { name: "Add to cart" }).click();
+    const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
-    const secondItem = inventoryPage.inventoryItem.nth(1);
-    const secondItemName = await secondItem
-      .getByTestId("inventory-item-name")
-      .innerText();
-    await secondItem.getByRole("button", { name: "Add to cart" }).click();
+    const secondItemName = await inventoryPage.addItemToCart(1);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
 
-    await inventoryPage.header.shoppingCartLink.click();
+    await inventoryPage.header.gotoCart();
     await expect(page).toHaveURL(/cart\.html/);
     await expect(cartPage.header.shoppingCartBadge).toHaveText("2");
     await expect(cartPage.cartItemNames).toHaveText([firstItemName, secondItemName]);
@@ -47,22 +39,14 @@ test.describe("Cart Functionality", () => {
   test("add items to the cart, remove one and expect the changes in the cart", async ({
     page,
   }) => {
-    const firstItem = inventoryPage.inventoryItem.first();
-    const firstItemName = await firstItem
-      .getByTestId("inventory-item-name")
-      .innerText();
-    await firstItem.getByRole("button", { name: "Add to cart" }).click();
+    const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
-    const secondItem = inventoryPage.inventoryItem.nth(1);
-    const secondItemName = await secondItem
-      .getByTestId("inventory-item-name")
-      .innerText();
-    await secondItem.getByRole("button", { name: "Add to cart" }).click();
+    const secondItemName = await inventoryPage.addItemToCart(1);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
-    await firstItem.getByRole("button", { name: "Remove" }).click();
+    await inventoryPage.removeItemFromCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
 
-    await inventoryPage.header.shoppingCartLink.click();
+    await inventoryPage.header.gotoCart();
     await expect(page).toHaveURL(/cart\.html/);
     await expect(cartPage.header.shoppingCartBadge).toHaveText("1");
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
