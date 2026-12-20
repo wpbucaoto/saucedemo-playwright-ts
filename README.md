@@ -3,7 +3,7 @@
 Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) built with **Playwright** and **TypeScript**.
 
 ## Overview
-- **Author:** [Wilson Bucaoto] (https://github.com/wpbucaoto)
+- **Author:** [Wilson Bucaoto](https://github.com/wpbucaoto)
 - **Test Framework:** Playwright (`@playwright/test`)
 - **Language:** TypeScript
 - **Target Application:** https://www.saucedemo.com/
@@ -23,7 +23,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 
 ## Planned Regression Scope
 
-- **Login:** standard user (valid login), locked-out user, and problem user
+- **Login:** standard user (valid login), locked-out user, and others (eg. problem_user, performance_glitch_user)
 - **Inventory:** Product listing and sorting (name / price)
 - **Cart:** Adding, removing, and verifying cart items
 - **Checkout:** End-to-end checkout flow and form validation
