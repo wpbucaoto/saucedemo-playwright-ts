@@ -20,7 +20,20 @@ export class InventoryPage {
     this.addToCartButtons = page.getByTestId("add-to-cart-button");
   }
 
+  async addItemToCart(itemIndex: number): Promise<string> {
+    const item = this.inventoryItem.nth(itemIndex);
+    const itemName = await item.getByTestId("inventory-item-name").innerText();
+    await item.getByRole("button", { name: "Add to cart" }).click();
+    return itemName;
+  }
+
+  async removeItemFromCart(itemIndex: number): Promise<void> {
+    const item = this.inventoryItem.nth(itemIndex);
+    await item.getByRole("button", { name: "Remove" }).click();
+  }
+
   async sortBy(option: "az" | "za" | "lohi" | "hilo") {
     await this.sortDropdown.selectOption(option);
   }
+
 }
