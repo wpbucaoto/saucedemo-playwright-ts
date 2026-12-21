@@ -59,7 +59,6 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
   });
 
-
   test("removing all items empties the cart", async ({ page }) => {
     await inventoryPage.addItemToCart(2);
     await inventoryPage.addItemToCart(3);
@@ -79,6 +78,14 @@ test.describe("Cart Functionality", () => {
     await inventoryPage.header.gotoCart();
     // Cart should still has the added items after returning to/from inventory
     await verifyCart(page, addedItems); 
+  });
+
+  test("prices are shown in the correct format in the cart", async ({ page }) => {
+    await addTwoItemsAndOpenCart();
+    const cartPrices: string[] = await cartPage.cartItemPrices.allTextContents();
+    for (const price of cartPrices) {
+      expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
+    }
   });
 
   test("price and name is consistent between inventory and cart pages", async () => {
