@@ -36,4 +36,8 @@ export class InventoryPage {
     await this.sortDropdown.selectOption(option);
   }
 
+  async getItemPrice(itemIndex: number): Promise<string> {
+    const item = this.inventoryItem.nth(itemIndex);
+    return await item.getByTestId("inventory-item-price").innerText();
+  }
 }
