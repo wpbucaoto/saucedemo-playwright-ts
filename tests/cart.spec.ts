@@ -9,6 +9,22 @@ test.describe("Cart Functionality", () => {
   let inventoryPage: InventoryPage;
   let cartPage: CartPage;
 
+  async function addTwoItemsAndOpenCart() {
+    const firstItemName = await inventoryPage.addItemToCart(0);
+    await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
+    const secondItemName = await inventoryPage.addItemToCart(1);
+    await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
+
+    await inventoryPage.header.gotoCart();
+    return [firstItemName, secondItemName];
+  }
+
+  async function verifyCart(page: any, expectedItemNames: string[]) {
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(cartPage.header.shoppingCartBadge).toHaveText(expectedItemNames.length.toString());
+    await expect(cartPage.cartItemNames).toHaveText(expectedItemNames);
+  }    
+
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
     await loginPage.goto();
@@ -24,21 +40,12 @@ test.describe("Cart Functionality", () => {
     await expect(inventoryPage.header.shoppingCartBadge).toHaveCount(0);
   });
 
-  test("add items to the cart and see it in the cart", async ({ page }) => {
-    const firstItemName = await inventoryPage.addItemToCart(0);
-    await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
-    const secondItemName = await inventoryPage.addItemToCart(1);
-    await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
-
-    await inventoryPage.header.gotoCart();
-    await expect(page).toHaveURL(/cart\.html/);
-    await expect(cartPage.header.shoppingCartBadge).toHaveText("2");
-    await expect(cartPage.cartItemNames).toHaveText([firstItemName, secondItemName]);
+  test("added items appear in the cart", async ({ page }) => {
+    const addedItems = await addTwoItemsAndOpenCart();
+    await verifyCart(page, addedItems);
   });
 
-  test("add items to the cart, remove one and expect the changes in the cart", async ({
-    page,
-  }) => {
+  test("removing items update the cart", async ({ page }) => {
     const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
     const secondItemName = await inventoryPage.addItemToCart(1);
@@ -51,4 +58,5 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.header.shoppingCartBadge).toHaveText("1");
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
   });
+
 });
