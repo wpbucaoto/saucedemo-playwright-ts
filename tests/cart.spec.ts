@@ -81,7 +81,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems); 
   });
 
-  test("price and name is consistent between inventory and cart pages", async ({ page }) => {
+  test("price and name is consistent between inventory and cart pages", async () => {
     const itemIndexes = [0, 1, 2, 3, 4, 5];
     const expectedPrices: string[] = [];
     const expectedNames: string[] = [];
@@ -92,10 +92,8 @@ test.describe("Cart Functionality", () => {
       expectedPrices.push(price);
     }
     await inventoryPage.header.gotoCart();
-    for (let i = 0; i < expectedPrices.length; i++) {
-        await expect(cartPage.cartItemPrices.nth(i)).toHaveText(expectedPrices[i]);
-        await expect(cartPage.cartItemNames.nth(i)).toHaveText(expectedNames[i]);
-    }
+    await expect(cartPage.cartItemPrices).toHaveText(expectedPrices);
+    await expect(cartPage.cartItemNames).toHaveText(expectedNames);
   });
 
 });
