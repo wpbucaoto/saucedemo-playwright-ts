@@ -59,4 +59,27 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
   });
 
+
+  test("removing all items empties the cart", async ({ page }) => {
+    await inventoryPage.addItemToCart(2);
+    await inventoryPage.addItemToCart(3);
+    await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
+    await inventoryPage.header.gotoCart();
+    await expect(page).toHaveURL(/cart\.html/);
+    await cartPage.removeFirstItemFromCart();
+    await cartPage.removeFirstItemFromCart();
+    // Cart badge should be empty after removing all items
+    await expect(inventoryPage.header.shoppingCartBadge).toHaveCount(0);
+  });
+
+  test("continue shopping button brings user to inventory and does not clear cart", async ({ page }) => {
+    const addedItems = await addTwoItemsAndOpenCart();
+    await verifyCart(page, addedItems);
+    await cartPage.continueShoppingButton.click();
+    await inventoryPage.header.gotoCart();
+    // Cart should still has the added items after returning to/from inventory
+    await verifyCart(page, addedItems); 
+  });
+
+
 });
