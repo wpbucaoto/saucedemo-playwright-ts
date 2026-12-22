@@ -45,7 +45,6 @@ test.describe("Inventory Page", () => {
         expect(itemPricesNumbers).toEqual(sortedItemPricesNumbers);
     });
 
-
     test('sorts by price high to low', async () => {
         // Select 'hilo' in the sort dropdown and Read all item prices
         await inventoryPage.sortBy('hilo');
@@ -56,5 +55,12 @@ test.describe("Inventory Page", () => {
         const sortedItemPricesNumbers = [...itemPricesNumbers].sort((a, b) => b - a);
         expect(itemPricesNumbers).toEqual(sortedItemPricesNumbers);
     });
+
+    test("prices are shown in the correct format in the inventory", async ({ page }) => {
+    const prices: string[] = await inventoryPage.itemPrices.allTextContents();
+    for (const price of prices) {
+      expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
+    }
+  });
 
 })
