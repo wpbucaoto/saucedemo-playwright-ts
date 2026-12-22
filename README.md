@@ -29,6 +29,20 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 - **Checkout:** End-to-end checkout flow and form validation
 - **Menu:** Options in the Burger-Menu of the site upon login
 
+## AI-assisted Testing
+
+I applied **Claude** across the development cycle, from test design to failure analysis, while keeping ownership of the test strategy. It widened the set of options and gave a second review; I set the standards the suite follows, including the locator priority and how behaviour is verified.
+
+| Area | How Claude helped |
+| --- | --- |
+| **Coding** | Suggested refactorings, reviewed code before merge, and helped debug and explain errors |
+| **Testing** | Brainstormed test cases, drafted test code, helped fix flaky tests, and reviewed assertions and coverage |
+| **CI/CD** | Explained the GitHub Actions workflow and helped diagnose failed runs |
+
+### My decisions
+- **Locator priority:** `getByTestId` first, then user-facing locators (see [Workflow & Conventions](#workflow--conventions)).
+- **Testing approach:** for example, how to verify the `Add to cart` / `Remove` toggle: check the button state before and after each click, and confirm that removing one item leaves the others in the cart.
+
 ## Setup & Installation
 
 1. Install dependencies:
@@ -55,6 +69,27 @@ npx playwright show-report
 
 ## Workflow & Conventions
 
-- **Branching:** All changes are developed on feature branches and merged into `main` via Pull Requests (PRs).
-- **Commits:** Following [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `test(login): verify valid login`, `chore: initialize and configure playwright`).
-- **Locators:** Dedicated test locator (`getByTestId`) is preferred first, followed by User-facing locators (`getByRole`, `getByLabel`). Note: `getByTestId` is configured to match SauceDemo's `data-test` attribute.
+### Branching Strategy
+
+All changes are developed on feature branches and merged into `main` via Pull Requests (PRs).
+
+Branches are named `<type>/<short-description>`, using lowercase words separated by hyphens. The type matches the commit types below.
+
+Examples: `test/checkout-flow`, `fix/cart-badge-assertion`, `docs/ai-usage`
+
+### Commits
+
+Following [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `test(login): verify valid login`, `chore: initialize and configure playwright`). Different commit types as suggested below:
+
+| Type | Use for | Example |
+| --- | --- | --- |
+| `test` | Adding or changing tests | `test(login): verify valid login` |
+| `fix` | Repairing flaky or broken tests and page objects | `fix(cart): stabilize badge assertion` |
+| `refactor` | Restructuring code without changing behaviour | `refactor(cart): move helpers to InventoryPage` |
+| `ci` | GitHub Actions workflow changes | `ci: upload HTML report on failure` |
+| `docs` | Documentation updates | `docs: add AI usage section` |
+| `chore` | Configuration, dependencies and upkeep | `chore: update Playwright config` |
+
+### Locators
+
+Dedicated test locator (`getByTestId`) is preferred first, followed by User-facing locators (`getByRole`, `getByLabel`). Note: `getByTestId` is configured to match SauceDemo's `data-test` attribute.
