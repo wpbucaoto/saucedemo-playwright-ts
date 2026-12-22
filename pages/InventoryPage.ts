@@ -8,6 +8,7 @@ export class InventoryPage {
   readonly itemNames: Locator;
   readonly itemPrices: Locator;
   readonly inventoryItem: Locator;
+  readonly removeButtons: Locator;
   readonly sortDropdown: Locator;
 
   constructor(page: Page) {
@@ -17,7 +18,12 @@ export class InventoryPage {
     this.itemNames = page.getByTestId("inventory-item-name");
     this.itemPrices = page.getByTestId("inventory-item-price");
     this.inventoryItem = page.getByTestId("inventory-item");
-    this.addToCartButtons = page.getByTestId("add-to-cart-button");
+    this.addToCartButtons = page.getByRole("button", { name: "Add to cart" });
+    this.removeButtons = page.getByRole("button", { name: "Remove" });
+  }
+
+  itemByIndex(itemIndex: number): Locator {
+    return this.inventoryItem.nth(itemIndex);
   }
 
   async addItemToCart(itemIndex: number): Promise<string> {
