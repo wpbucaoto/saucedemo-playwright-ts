@@ -23,7 +23,7 @@ test.describe("Cart Functionality", () => {
     await expect(page).toHaveURL(/cart\.html/);
     await expect(cartPage.header.shoppingCartBadge).toHaveText(expectedItemNames.length.toString());
     await expect(cartPage.cartItemNames).toHaveText(expectedItemNames);
-  }    
+  }
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
@@ -59,7 +59,6 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
   });
 
-
   test("removing all items empties the cart", async ({ page }) => {
     await inventoryPage.addItemToCart(2);
     await inventoryPage.addItemToCart(3);
@@ -81,5 +80,27 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems); 
   });
 
+  test("prices are shown in the correct format in the cart", async ({ page }) => {
+    await addTwoItemsAndOpenCart();
+    const cartPrices: string[] = await cartPage.cartItemPrices.allTextContents();
+    for (const price of cartPrices) {
+      expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
+    }
+  });
+
+  test("price and name is consistent between inventory and cart pages", async () => {
+    const itemIndexes = [0, 1, 2, 3, 4, 5];
+    const expectedPrices: string[] = [];
+    const expectedNames: string[] = [];
+    for (const index of itemIndexes) {
+      const name = await inventoryPage.addItemToCart(index);
+      const price = await inventoryPage.getItemPrice(index);
+      expectedNames.push(name);
+      expectedPrices.push(price);
+    }
+    await inventoryPage.header.gotoCart();
+    await expect(cartPage.cartItemPrices).toHaveText(expectedPrices);
+    await expect(cartPage.cartItemNames).toHaveText(expectedNames);
+  });
 
 });
