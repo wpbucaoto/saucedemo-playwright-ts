@@ -9,7 +9,6 @@ export class CartPage {
   readonly cartItemNames: Locator;
   readonly cartItemPrices: Locator;
   readonly header: Header;
-  readonly removeButtons: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,7 +18,6 @@ export class CartPage {
     this.checkoutButton = page.getByTestId("checkout-button");
     this.continueShoppingButton = page.getByTestId("continue-shopping");
     this.header = new Header(page);
-    this.removeButtons = page.getByTestId("remove-button");
   }
 
   async goto() {

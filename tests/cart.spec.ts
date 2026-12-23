@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { users } from "../test-data/users";
 import { LoginPage } from "../pages/LoginPage";
 import { InventoryPage } from "../pages/InventoryPage";
@@ -19,7 +19,7 @@ test.describe("Cart Functionality", () => {
     return [firstItemName, secondItemName];
   }
 
-  async function verifyCart(page: any, expectedItemNames: string[]) {
+  async function verifyCart(page: Page, expectedItemNames: string[]) {
     await expect(page).toHaveURL(/cart\.html/);
     await expect(cartPage.header.shoppingCartBadge).toHaveText(expectedItemNames.length.toString());
     await expect(cartPage.cartItemNames).toHaveText(expectedItemNames);
@@ -45,7 +45,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems);
   });
 
-  test("removing items update the cart", async ({ page }) => {
+  test("removing items on the Cart page update the cart", async ({ page }) => {
     const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
     const secondItemName = await inventoryPage.addItemToCart(1);
@@ -59,7 +59,7 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItemNames).toHaveText([secondItemName]);
   });
 
-  test("removing all items empties the cart", async ({ page }) => {
+  test("removing all items on the Cart page empties the cart", async ({ page }) => {
     await inventoryPage.addItemToCart(2);
     await inventoryPage.addItemToCart(3);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
@@ -67,11 +67,12 @@ test.describe("Cart Functionality", () => {
     await expect(page).toHaveURL(/cart\.html/);
     await cartPage.removeFirstItemFromCart();
     await cartPage.removeFirstItemFromCart();
-    // Cart badge should be empty after removing all items
-    await expect(inventoryPage.header.shoppingCartBadge).toHaveCount(0);
+    // Cart should be empty after removing all items
+    await expect(cartPage.cartItemNames).toHaveCount(0);
+    await expect(cartPage.header.shoppingCartBadge).toHaveCount(0);
   });
 
-  test("continue shopping button brings user to inventory and does not clear cart", async ({ page }) => {
+  test("continue shopping button brings user to Inventory page and does not clear cart", async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await cartPage.continueShoppingButton.click();
@@ -80,15 +81,18 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems); 
   });
 
-  test("prices are shown in the correct format in the cart", async ({ page }) => {
+  test("prices are shown in the correct format in the cart", async () => {
     await addTwoItemsAndOpenCart();
+    // Check first if itemPrices contains the items since allTextContents() doesn't wait. 
+    // If the list is empty, the test would still pass
+    await expect(cartPage.cartItemPrices).toHaveCount(2);
     const cartPrices: string[] = await cartPage.cartItemPrices.allTextContents();
     for (const price of cartPrices) {
       expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
     }
   });
 
-  test("price and name is consistent between inventory and cart pages", async () => {
+  test("price and name is consistent between Inventory and Cart pages", async () => {
     const itemIndexes = [0, 1, 2, 3, 4, 5];
     const expectedPrices: string[] = [];
     const expectedNames: string[] = [];
