@@ -39,7 +39,7 @@ test.describe("Checkout", () => {
 
     });
 
-    test("user can complete an order", async({ page }) => {
+    test("user can complete an order via checkout", async({ page }) => {
         await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
         await checkoutInfoPage.continueButton.click();
         await expect(page).toHaveURL('/checkout-step-two.html');
@@ -56,7 +56,7 @@ test.describe("Checkout", () => {
     });
 
     for (const { missing, customerDetails, expectedErrorMessage } of missingFieldCases) {
-        test(`fails when ${missing} is missing`, async ({ page }) => {
+        test(`checkout fails when ${missing} is missing`, async ({ page }) => {
             await checkoutInfoPage.fillCustomerInfo(customerDetails.firstName, customerDetails.lastName, customerDetails.zipCode);
             await checkoutInfoPage.continueButton.click();
             await expect(checkoutInfoPage.errorMessage).toContainText(expectedErrorMessage)
