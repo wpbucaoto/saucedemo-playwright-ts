@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { users } from '../test-data/users';
-import { validCustomer } from '../test-data/checkout';
+import { validCustomer, missingFieldCases } from '../test-data/checkout';
 import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
@@ -54,4 +54,14 @@ test.describe("Checkout", () => {
         await expect(checkoutSuccessPage.pageTitle).toHaveText(/complete/i);
         await expect(checkoutSuccessPage.header.shoppingCartBadge).toHaveCount(0);
     });
+
+    for (const { missing, customerDetails, expectedErrorMessage } of missingFieldCases) {
+        test(`fails when ${missing} is missing`, async ({ page }) => {
+            await checkoutInfoPage.fillCustomerInfo(customerDetails.firstName, customerDetails.lastName, customerDetails.zipCode);
+            await checkoutInfoPage.continueButton.click();
+            await expect(checkoutInfoPage.errorMessage).toContainText(expectedErrorMessage)
+            await expect(page).toHaveURL('/checkout-step-one.html');
+        });
+    }
+
 })
