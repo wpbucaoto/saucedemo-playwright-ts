@@ -1,19 +1,20 @@
-import { test, expect } from '@playwright/test'
-import { users } from './../test-data/users'
-import { validCustomer, missingFieldCases } from './../test-data/checkout'
-import { LoginPage } from '../pages/LoginPage'
-import { InventoryPage } from '../pages/InventoryPage'
-import { CartPage } from '../pages/CartPage'
-import { CheckoutInfoPage } from '../pages/CheckoutInfoPage'
-import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage'
-import { Header } from '../pages/Header'
+import { test, expect } from '@playwright/test';
+import { users } from '../test-data/users';
+import { validCustomer } from '../test-data/checkout';
+import { LoginPage } from '../pages/LoginPage';
+import { InventoryPage } from '../pages/InventoryPage';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutInfoPage } from '../pages/CheckoutInfoPage';
+import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage';
+import { CheckoutSuccessPage } from '../pages/CheckoutSuccessPage';
 
 test.describe("Checkout", () => {
     let loginPage: LoginPage;
     let inventoryPage: InventoryPage;
     let cartPage: CartPage;
-    let checkoutinfoPage: CheckoutInfoPage;
-    let checkoutoverviewPage: CheckoutOverviewPage;
+    let checkoutInfoPage: CheckoutInfoPage;
+    let checkoutOverviewPage: CheckoutOverviewPage;
+    let checkoutSuccessPage: CheckoutSuccessPage;
 
     test.beforeEach(async ({ page }) => {
         loginPage = new LoginPage(page);
@@ -34,17 +35,23 @@ test.describe("Checkout", () => {
         await cartPage.checkoutButton.click();
 
         await expect(page).toHaveURL('/checkout-step-one.html');
-        checkoutinfoPage = new CheckoutInfoPage(page);
+        checkoutInfoPage = new CheckoutInfoPage(page);
 
     });
 
     test("user can complete an order", async({ page }) => {
-        await checkoutinfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
-        await checkoutinfoPage.continueButton.click();
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
         await expect(page).toHaveURL('/checkout-step-two.html');
 
-        checkoutoverviewPage = new CheckoutOverviewPage(page);
-        await checkoutoverviewPage.finishButton.click();
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        await checkoutOverviewPage.finishButton.click();
         await expect(page).toHaveURL('/checkout-complete.html');
+        
+        checkoutSuccessPage = new CheckoutSuccessPage(page);
+        await expect(checkoutSuccessPage.completeHeader).toBeVisible();
+        await expect(checkoutSuccessPage.completeHeader).toHaveText(/thank you/i);
+        await expect(checkoutSuccessPage.pageTitle).toHaveText(/complete/i);
+        await expect(checkoutSuccessPage.header.shoppingCartBadge).toHaveCount(0);
     });
 })
