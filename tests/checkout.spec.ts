@@ -5,6 +5,7 @@ import { LoginPage } from '../pages/LoginPage'
 import { InventoryPage } from '../pages/InventoryPage'
 import { CartPage } from '../pages/CartPage'
 import { CheckoutInfoPage } from '../pages/CheckoutInfoPage'
+import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage'
 import { Header } from '../pages/Header'
 
 test.describe("Checkout", () => {
@@ -12,6 +13,7 @@ test.describe("Checkout", () => {
     let inventoryPage: InventoryPage;
     let cartPage: CartPage;
     let checkoutinfoPage: CheckoutInfoPage;
+    let checkoutoverviewPage: CheckoutOverviewPage;
 
     test.beforeEach(async ({ page }) => {
         loginPage = new LoginPage(page);
@@ -41,6 +43,8 @@ test.describe("Checkout", () => {
         await checkoutinfoPage.continueButton.click();
         await expect(page).toHaveURL('/checkout-step-two.html');
 
+        checkoutoverviewPage = new CheckoutOverviewPage(page);
+        await checkoutoverviewPage.finishButton.click();
+        await expect(page).toHaveURL('/checkout-complete.html');
     });
-
 })
