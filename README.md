@@ -93,3 +93,12 @@ Following [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `t
 ### Locators
 
 Dedicated test locator (`getByTestId`) is preferred first, followed by User-facing locators (`getByRole`, `getByLabel`). Note: `getByTestId` is configured to match SauceDemo's `data-test` attribute.
+
+## Open questions
+
+### Improvement: Cancel on Checkout Overview returns to Products
+
+- **Actual:** Cancel on step two (overview) goes to `/inventory.html`. Cancel on step one goes to the cart.
+- **Suggestion:** Return to the cart, or add separate "Edit cart" and "Edit details" links.
+- **Reason:** Users may want to correct their order. The two Cancel buttons also behave differently.
+- **Question:** Is this intended?
