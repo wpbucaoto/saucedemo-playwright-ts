@@ -80,7 +80,7 @@ test.describe("Inventory Page", () => {
             await expect(itemRemoveButton).toBeVisible();
             await expect(itemAddButton).not.toBeVisible();
         }
-        await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length)
+        await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length)
 
     });
 
@@ -96,7 +96,7 @@ test.describe("Inventory Page", () => {
 
             // For the final iteration, remove the last item that was added. Its button should change back to "Add to Cart"
             if ( itemIndex === itemIndexes.at(-1) ) {
-                await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length);
+                await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length);
                 await itemRemoveButton.click();
                 await expect(itemRemoveButton).not.toBeVisible();
                 await expect(itemAddButton).toBeVisible();
@@ -104,7 +104,7 @@ test.describe("Inventory Page", () => {
            
         }
         // All the other Remove button for the items added to card should be retained
-        await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length - 1);
+        await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length - 1);
     });
 
 });
