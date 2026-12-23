@@ -15,7 +15,7 @@ export class CartPage {
     this.cartItems = page.getByTestId("inventory-item");
     this.cartItemNames = page.getByTestId("inventory-item-name");
     this.cartItemPrices = page.getByTestId("inventory-item-price");
-    this.checkoutButton = page.getByTestId("checkout-button");
+    this.checkoutButton = page.getByTestId("checkout");
     this.continueShoppingButton = page.getByTestId("continue-shopping");
     this.header = new Header(page);
   }
