@@ -7,6 +7,7 @@ import { CartPage } from '../pages/CartPage';
 import { CheckoutInfoPage } from '../pages/CheckoutInfoPage';
 import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage';
 import { CheckoutSuccessPage } from '../pages/CheckoutSuccessPage';
+import { parsePrice, sumPrices } from '../helpers/price';
 
 test.describe("Checkout", () => {
     let loginPage: LoginPage;
@@ -83,5 +84,21 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/inventory.html');
         // check that there are still two items in the cart (added during the beforeEach)
         await expect(inventoryPage.header.shoppingCartBadge).toHaveText('2');
+    })
+
+    test("item total in checkout equals the sum of item prices", async ({ page }) => {
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
+        await expect(page).toHaveURL('/checkout-step-two.html');
+
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        // retrying assertion: waits until 2 prices are shown, needed scince allTextContents() doesn't wait
+        await expect(checkoutOverviewPage.itemPrices).toHaveCount(2);
+        // read all price texts
+        const priceTexts = await checkoutOverviewPage.itemPrices.allTextContents();
+        // read the item total text, e.g. 'Item total: $39.98'
+        const itemTotalText = await checkoutOverviewPage.itemTotal.innerText();
+        // compare the two numbers, to 2 decimal places
+        expect(parsePrice(itemTotalText)).toBeCloseTo(sumPrices(priceTexts), 2);
     })
 })
