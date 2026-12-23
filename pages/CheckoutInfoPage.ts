@@ -7,6 +7,7 @@ export class CheckoutInfoPage {
     readonly postalCodeInput: Locator;
     readonly continueButton: Locator;
     readonly errorMessage: Locator;
+    readonly cancelButton: Locator;
 
     constructor(page: Page){
         this.page = page;
@@ -14,7 +15,8 @@ export class CheckoutInfoPage {
         this.lastNameInput = page.getByTestId('lastName');
         this.postalCodeInput = page.getByTestId('postalCode');
         this.continueButton = page.getByTestId('continue');
-        this.errorMessage = page.getByTestId('error')
+        this.errorMessage = page.getByTestId('error');
+        this.cancelButton = page.getByTestId('cancel');
     }
 
     async fillCustomerInfo(firstName: string, lastName: string, postalCode: string){

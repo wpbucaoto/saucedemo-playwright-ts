@@ -64,4 +64,24 @@ test.describe("Checkout", () => {
         });
     }
 
+    test("canceling checkout step one brings user back to cart", async ({ page }) => {
+        await checkoutInfoPage.cancelButton.click();
+        await expect(page).toHaveURL('/cart.html');
+        // check that there are still two items in the cart (added during the beforeEach)
+        await expect(cartPage.cartItemNames).toHaveCount(2);
+    })
+
+    test("canceling checkout step two brings user back to inventory", async ({ page }) => {
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
+        await expect(page).toHaveURL('/checkout-step-two.html');
+
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        await checkoutOverviewPage.cancelButton.click();
+        
+        // // Current behavior. Step one goes to the cart, so this may be unintended (see README, Open questions)
+        await expect(page).toHaveURL('/inventory.html');
+        // check that there are still two items in the cart (added during the beforeEach)
+        await expect(inventoryPage.header.shoppingCartBadge).toHaveText('2');
+    })
 })
