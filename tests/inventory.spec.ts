@@ -57,13 +57,16 @@ test.describe("Inventory Page", () => {
     });
 
     test("prices are shown in the correct format in the inventory", async () => {
+    // Check first if itemPrices contains the items since allTextContents() doesn't wait. 
+    // If the list is empty, the test would still pass
+    await expect(inventoryPage.itemPrices).toHaveCount(6);
     const prices: string[] = await inventoryPage.itemPrices.allTextContents();
     for (const price of prices) {
       expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
     }
     });
 
-    test("adding item to cart changes `Add to cart` to `Remove`", async () => {
+    test("adding Inventory item to cart changes `Add to cart` to `Remove`", async () => {
         const itemIndexes= [ 0, 1, 4, 5 ]; // Indexes of the item to add to cart
         for (const itemIndex of itemIndexes) {
             const itemCard = inventoryPage.itemByIndex(itemIndex);
@@ -77,11 +80,11 @@ test.describe("Inventory Page", () => {
             await expect(itemRemoveButton).toBeVisible();
             await expect(itemAddButton).not.toBeVisible();
         }
-        await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length)
+        await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length)
 
     });
 
-    test("removing item from cart changes `Remove` back to `Add to cart`", async () => {
+    test("removing cart item in the Inventory page changes `Remove` back to `Add to cart`", async () => {
         const itemIndexes= [ 2, 3 ]; // Indexes of the item to add to cart
         for (const itemIndex of itemIndexes) {
             const itemCard = inventoryPage.itemByIndex(itemIndex);
@@ -93,7 +96,7 @@ test.describe("Inventory Page", () => {
 
             // For the final iteration, remove the last item that was added. Its button should change back to "Add to Cart"
             if ( itemIndex === itemIndexes.at(-1) ) {
-                await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length);
+                await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length);
                 await itemRemoveButton.click();
                 await expect(itemRemoveButton).not.toBeVisible();
                 await expect(itemAddButton).toBeVisible();
@@ -101,7 +104,7 @@ test.describe("Inventory Page", () => {
            
         }
         // All the other Remove button for the items added to card should be retained
-        await expect(inventoryPage.page.getByRole("button", { name: "Remove" })).toHaveCount(itemIndexes.length - 1);
+        await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length - 1);
     });
 
 });
