@@ -92,11 +92,9 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/checkout-step-two.html');
 
         checkoutOverviewPage = new CheckoutOverviewPage(page);
-        // retrying assertion: waits until 2 prices are shown, needed scince allTextContents() doesn't wait
+        // retrying assertion: waits until 2 prices are shown, needed since allTextContents() doesn't wait
         await expect(checkoutOverviewPage.itemPrices).toHaveCount(2);
-        // read all price texts
         const priceTexts = await checkoutOverviewPage.itemPrices.allTextContents();
-        // read the item total text, e.g. 'Item total: $39.98'
         const itemTotalText = await checkoutOverviewPage.itemTotal.innerText();
         // compare the two numbers, to 2 decimal places
         expect(parsePrice(itemTotalText)).toBeCloseTo(sumPrices(priceTexts), 2);
