@@ -46,7 +46,7 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/checkout-step-two.html');
 
         checkoutOverviewPage = new CheckoutOverviewPage(page);
-        await checkoutOverviewPage.finishButton.click();
+        // await checkoutOverviewPage.finishButton.click(); // Break the test: skip finishing the order
         await expect(page).toHaveURL('/checkout-complete.html');
         
         checkoutSuccessPage = new CheckoutSuccessPage(page);
@@ -58,7 +58,8 @@ test.describe("Checkout", () => {
 
     for (const { missing, customerDetails, expectedErrorMessage } of missingFieldCases) {
         test(`checkout fails when ${missing} is missing`, async ({ page }) => {
-            await checkoutInfoPage.fillCustomerInfo(customerDetails.firstName, customerDetails.lastName, customerDetails.zipCode);
+            // await checkoutInfoPage.fillCustomerInfo(customerDetails.firstName, customerDetails.lastName, customerDetails.zipCode);  // Break the test: fill all fields, so none is missing
+            await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode); // Break the test: fill all fields, so none is missing
             await checkoutInfoPage.continueButton.click();
             await expect(checkoutInfoPage.errorMessage).toContainText(expectedErrorMessage)
             await expect(page).toHaveURL('/checkout-step-one.html');
@@ -66,7 +67,7 @@ test.describe("Checkout", () => {
     }
 
     test("canceling checkout step one brings user back to cart", async ({ page }) => {
-        await checkoutInfoPage.cancelButton.click();
+        // await checkoutInfoPage.cancelButton.click(); // Break the test: skip cancel
         await expect(page).toHaveURL('/cart.html');
         // check that there are still two items in the cart (added during the beforeEach)
         await expect(cartPage.cartItemNames).toHaveCount(2);
@@ -78,7 +79,7 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/checkout-step-two.html');
 
         checkoutOverviewPage = new CheckoutOverviewPage(page);
-        await checkoutOverviewPage.cancelButton.click();
+        // await checkoutOverviewPage.cancelButton.click(); // Break the test: skip cancel
         
         // // Current behavior. Step one goes to the cart, so this may be unintended (see README, Open questions)
         await expect(page).toHaveURL('/inventory.html');
@@ -93,7 +94,10 @@ test.describe("Checkout", () => {
 
         checkoutOverviewPage = new CheckoutOverviewPage(page);
         // retrying assertion: waits until 2 prices are shown, needed since allTextContents() doesn't wait
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        await expect(checkoutOverviewPage.finishButton).toBeVisible(); // Break the test: wait until the overview page is really shown
         await expect(checkoutOverviewPage.itemPrices).toHaveCount(2);
+        await checkoutOverviewPage.itemPrices.first().evaluate(el => el.textContent = '$0.99'); // Break the test: change one item price, so the sum no longer matches
         const priceTexts = await checkoutOverviewPage.itemPrices.allTextContents();
         const itemTotalText = await checkoutOverviewPage.itemTotal.innerText();
         // compare the two numbers, to 2 decimal places

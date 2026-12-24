@@ -41,6 +41,7 @@ test.describe("Cart Functionality", () => {
   });
 
   test("added items appear in the cart", async ({ page }) => {
+    await inventoryPage.addItemToCart(2); // Break the test: add a third item that the test does not expect
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
   });
@@ -50,7 +51,8 @@ test.describe("Cart Functionality", () => {
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
     const secondItemName = await inventoryPage.addItemToCart(1);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
-    await inventoryPage.removeItemFromCart(0);
+    // await inventoryPage.removeItemFromCart(0); // Break the test: remove instead item 1
+    await inventoryPage.removeItemFromCart(1); // Break the test: remove instead item 1
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
 
     await inventoryPage.header.gotoCart();
@@ -65,8 +67,9 @@ test.describe("Cart Functionality", () => {
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("2");
     await inventoryPage.header.gotoCart();
     await expect(page).toHaveURL(/cart\.html/);
-    await cartPage.removeFirstItemFromCart();
-    await cartPage.removeFirstItemFromCart();
+    // Break the test: remove only one item
+    //await cartPage.removeFirstItemFromCart();
+    await cartPage.removeFirstItemFromCart(); // Break the test: remove only one item
     // Cart should be empty after removing all items
     await expect(cartPage.cartItemNames).toHaveCount(0);
     await expect(cartPage.header.shoppingCartBadge).toHaveCount(0);
@@ -75,6 +78,7 @@ test.describe("Cart Functionality", () => {
   test("continue shopping button brings user to Inventory page and does not clear cart", async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
+    await cartPage.removeFirstItemFromCart(); // Break the test: remove one item while on cart
     await cartPage.continueShoppingButton.click();
     await inventoryPage.header.gotoCart();
     // Cart should still has the added items after returning to/from inventory
@@ -86,7 +90,11 @@ test.describe("Cart Functionality", () => {
     // Check first if itemPrices contains the items since allTextContents() doesn't wait. 
     // If the list is empty, the test would still pass
     await expect(cartPage.cartItemPrices).toHaveCount(2);
+
+    await cartPage.cartItemPrices.first().evaluate(el => el.textContent = '$0.9');     // Break: use JavaScript to change the first price in the cart
+    
     const cartPrices: string[] = await cartPage.cartItemPrices.allTextContents();
+    
     for (const price of cartPrices) {
       expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
     }
@@ -103,6 +111,8 @@ test.describe("Cart Functionality", () => {
       expectedPrices.push(price);
     }
     await inventoryPage.header.gotoCart();
+    await expect(cartPage.checkoutButton).toBeVisible(); // Break the test : wait until the cart page is really shown
+    await cartPage.cartItemPrices.first().evaluate(el => el.textContent = '$0.99'); // Break the test: use JavaScript to change the first price in the cart
     await expect(cartPage.cartItemPrices).toHaveText(expectedPrices);
     await expect(cartPage.cartItemNames).toHaveText(expectedNames);
   });
@@ -110,6 +120,7 @@ test.describe("Cart Functionality", () => {
   test("cart keeps items after reload", async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
+    await page.evaluate(() => localStorage.clear()); // Break the test: delete the saved cart, so the reload loses it
     await page.reload();
     await verifyCart(page, addedItems);
   });
@@ -118,6 +129,7 @@ test.describe("Cart Functionality", () => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await cartPage.header.logout();
+    await page.evaluate(() => localStorage.clear()); // Break the test: delete the saved cart while logged out
     await expect(loginPage.loginButton).toBeVisible();
     await loginPage.login(users.STANDARD_USER.username, users.STANDARD_USER.password);    
     await expect(page).toHaveURL(/inventory\.html/);

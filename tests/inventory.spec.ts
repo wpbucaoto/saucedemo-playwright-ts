@@ -16,8 +16,8 @@ test.describe("Inventory Page", () => {
     });
 
     test('sorts by name Z to A', async () => {
-        // Select 'za' in the sort dropdown and Read all item names
-        await inventoryPage.sortBy('za');
+        // Skip to break the test: Select 'za' in the sort dropdown and Read all item names
+        // await inventoryPage.sortBy('za');
         // Verify the item Names are sorted in descending order by making a sorted copy and expect toEqual the original list
         const itemNamesArray = await inventoryPage.itemNames.allTextContents();
         const sortedItemNamesArray = [...itemNamesArray].sort((a, b) => b.localeCompare(a));
@@ -25,9 +25,9 @@ test.describe("Inventory Page", () => {
     });
 
     test('sorts by name A to Z', async () => {
-        // Select first 'za' and then select 'az' in the sort dropdown and Read all item names
+        // Skip to break the test: Select first 'za' and then select 'az' in the sort dropdown and Read all item names
         await inventoryPage.sortBy('za');
-        await inventoryPage.sortBy('az');
+        // await inventoryPage.sortBy('az');
         // Verify the item Names are sorted in ascending order by making a sorted copy and expect toEqual the original list
         const itemNamesArray = await inventoryPage.itemNames.allTextContents();
         const sortedItemNamesArray = [...itemNamesArray].sort((a, b) => a.localeCompare(b));
@@ -35,8 +35,8 @@ test.describe("Inventory Page", () => {
     });
 
     test('sorts by price low to high', async () => {
-        // Select 'lohi' in the sort dropdown and Read all item prices
-        await inventoryPage.sortBy('lohi');
+        // Skip to break the test:  Select 'lohi' in the sort dropdown and Read all item prices
+        // await inventoryPage.sortBy('lohi');
         const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
         // Convert the price strings to numbers for comparison
         const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
@@ -46,8 +46,8 @@ test.describe("Inventory Page", () => {
     });
 
     test('sorts by price high to low', async () => {
-        // Select 'hilo' in the sort dropdown and Read all item prices
-        await inventoryPage.sortBy('hilo');
+        // Skip to break the test: Select 'hilo' in the sort dropdown and Read all item prices
+        //await inventoryPage.sortBy('hilo');
         const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
         // Convert the price strings to numbers for comparison
         const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
@@ -60,6 +60,8 @@ test.describe("Inventory Page", () => {
     // Check first if itemPrices contains the items since allTextContents() doesn't wait. 
     // If the list is empty, the test would still pass
     await expect(inventoryPage.itemPrices).toHaveCount(6);
+    // // Break the test by using JavaScript to change the first price on the page to an invalid format
+    await inventoryPage.itemPrices.first().evaluate(el => el.textContent = '@29.9');
     const prices: string[] = await inventoryPage.itemPrices.allTextContents();
     for (const price of prices) {
       expect(price).toMatch(/^\$\d+\.\d{2}$/); // Matches format like $19.99
@@ -74,7 +76,8 @@ test.describe("Inventory Page", () => {
             const itemRemoveButton  = itemCard.getByRole("button", { name: "Remove" });
             await expect(itemAddButton).toBeVisible();
             await expect(itemRemoveButton).not.toBeVisible();
-            await itemAddButton.click();
+            // Skip next step to break the test
+            //await itemAddButton.click();
 
             // After adding to cart, the button should change to "Remove"
             await expect(itemRemoveButton).toBeVisible();
@@ -97,7 +100,8 @@ test.describe("Inventory Page", () => {
             // For the final iteration, remove the last item that was added. Its button should change back to "Add to Cart"
             if ( itemIndex === itemIndexes.at(-1) ) {
                 await expect(inventoryPage.removeButtons).toHaveCount(itemIndexes.length);
-                await itemRemoveButton.click();
+                // Skip next step to break the test
+                // await itemRemoveButton.click();
                 await expect(itemRemoveButton).not.toBeVisible();
                 await expect(itemAddButton).toBeVisible();
             }
