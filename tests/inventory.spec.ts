@@ -39,7 +39,7 @@ test.describe("Inventory Page", () => {
     test('sorts by price low to high', async () => {
         // Select 'lohi' in the sort dropdown and Read all item prices
         await inventoryPage.sortBy('lohi');
-        await expect(inventoryPage.itemNames).toHaveCount(6);
+        await expect(inventoryPage.itemPrices).toHaveCount(6);
         const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
         // Convert the price strings to numbers for comparison
         const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
@@ -51,7 +51,7 @@ test.describe("Inventory Page", () => {
     test('sorts by price high to low', async () => {
         // Select 'hilo' in the sort dropdown and Read all item prices
         await inventoryPage.sortBy('hilo');
-        await expect(inventoryPage.itemNames).toHaveCount(6);
+        await expect(inventoryPage.itemPrices).toHaveCount(6);
         const itemPricesArray = await inventoryPage.itemPrices.allTextContents();
         // Convert the price strings to numbers for comparison
         const itemPricesNumbers = itemPricesArray.map(price => parseFloat(price.replace('$', '')));
