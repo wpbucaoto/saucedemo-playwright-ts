@@ -147,4 +147,17 @@ test.describe("Cart Functionality", () => {
     await inventoryPage.header.gotoCart();
     await verifyCart(page, addedItems);
   })
+
+  test("cart does not leak to another user in the same browser", async ({ page }) => {
+    const addedItems = await addTwoItemsAndOpenCart();
+    await verifyCart(page, addedItems);
+    await cartPage.header.logout();
+    await expect(loginPage.loginButton).toBeVisible();
+    await loginPage.login(users.PROBLEM_USER.username, users.PROBLEM_USER.password);    
+    await expect(page).toHaveURL(/inventory\.html/);
+    await inventoryPage.header.gotoCart();
+    await expect(cartPage.checkoutButton).toBeVisible();
+    test.fail(); // known bug, see README
+    await expect(cartPage.cartItems).toHaveCount(0);
+  });
 });
