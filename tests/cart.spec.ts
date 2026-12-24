@@ -40,12 +40,12 @@ test.describe("Cart Functionality", () => {
     await expect(inventoryPage.header.shoppingCartBadge).toHaveCount(0);
   });
 
-  test("added items appear in the cart", async ({ page }) => {
+  test("added items appear in the cart", { tag: '@mobile' }, async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
   });
 
-  test("removing items on the cart updates the Cart", async ({ page }) => {
+  test("removing items on the cart updates the Cart", { tag: '@mobile' }, async ({ page }) => {
     const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
     const secondItemName = await inventoryPage.addItemToCart(1);
@@ -114,7 +114,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems);
   });
 
-  test("cart keeps items after logout and login", async ({ page }) => {
+  test("cart keeps items after logout and login", { tag: '@mobile' }, async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await cartPage.header.logout();
@@ -134,7 +134,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page,[secondItemName]);
   })
 
-  test("cart keeps items after session cookie is cleared", async ({page}) => {
+  test("cart keeps items after session cookie is cleared", { tag: '@mobile' }, async ({page}) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await page.context().clearCookies({ name: "session-username" });    

@@ -41,7 +41,7 @@ test.describe("Checkout", () => {
 
     });
 
-    test("user can complete an order via checkout", async({ page }) => {
+    test("user can complete an order via checkout", { tag: '@mobile' }, async({ page }) => {
         await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
         await checkoutInfoPage.continueButton.click();
         await expect(page).toHaveURL('/checkout-step-two.html');
@@ -118,7 +118,7 @@ test.describe("Checkout", () => {
         expect(total).toBeCloseTo(itemTotal + tax, 2);
     })
 
-    test("order confirmation PDF can be downloaded", async ({ page }) => {
+    test("order confirmation PDF can be downloaded", { tag: '@mobile' }, async ({ page }) => {
         await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
         await checkoutInfoPage.continueButton.click();
         await expect(page).toHaveURL('/checkout-step-two.html');
