@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { statSync } from 'fs';
 import { users } from '../test-data/users';
 import { validCustomer, missingFieldCases } from '../test-data/checkout';
 import { LoginPage } from '../pages/LoginPage';
@@ -98,5 +99,30 @@ test.describe("Checkout", () => {
         const itemTotalText = await checkoutOverviewPage.itemTotal.innerText();
         // compare the two numbers, to 2 decimal places
         expect(parsePrice(itemTotalText)).toBeCloseTo(sumPrices(priceTexts), 2);
+    })
+
+    test("order confirmation PDF can be downloaded", async ({ page }) => {
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
+        await expect(page).toHaveURL('/checkout-step-two.html');
+
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        await checkoutOverviewPage.finishButton.click();
+        await expect(page).toHaveURL('/checkout-complete.html');
+        
+        checkoutSuccessPage = new CheckoutSuccessPage(page);
+        await expect(checkoutSuccessPage.completeHeader).toBeVisible();
+        
+        const downloadPromise = checkoutSuccessPage.page.waitForEvent('download');
+        await checkoutSuccessPage.generatepdfButton.click();
+        const download = await downloadPromise;
+
+        // file name uses the data as YYYY-MM-DD, assumed UTC
+        const today = new Date().toISOString().slice(0, 10);
+        const expectedName = new RegExp(`^swag-labs-order-${today}_\\d{2}-\\d{2}-\\d{2}\\.pdf$`);
+        expect(download.suggestedFilename()).toMatch(expectedName);
+
+        const filePath = await download.path();
+        expect(statSync(filePath).size).toBeGreaterThan(0);
     })
 })
