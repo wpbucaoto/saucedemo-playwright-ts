@@ -8,6 +8,7 @@ export class CheckoutOverviewPage {
     readonly itemPrices: Locator;
     readonly itemTotal: Locator;
     readonly itemTotalWithTax: Locator;
+    readonly tax: Locator;
 
     constructor(page: Page){
         this.page = page;
@@ -17,5 +18,6 @@ export class CheckoutOverviewPage {
         this.itemPrices = page.getByTestId('inventory-item-price');
         this.itemTotal = page.getByTestId('subtotal-label');
         this.itemTotalWithTax = page.getByTestId('total-label');
+        this.tax = page.getByTestId('tax-label');
     }
 }
