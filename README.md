@@ -102,3 +102,17 @@ Dedicated test locator (`getByTestId`) is preferred first, followed by User-faci
 - **Suggestion:** Return to the cart, or add separate "Edit cart" and "Edit details" links.
 - **Reason:** Users may want to correct their order. The two Cancel buttons also behave differently.
 - **Question:** Is this intended?
+
+### Bug: Cart leaks to another user in the same browser
+
+- **Actual:** After one user logs out, the next user in the same browser sees their cart items.
+- **Suggestion:** Save the cart per user, or clear it when a different user logs in.
+- **Reason:** On a shared computer, users can see and order items that someone else chose.
+- **Question:** Is the cart meant to be tied to the browser or to the user?
+
+### Bug: Checkout is possible with an empty cart
+
+- **Actual:** Clicking Checkout on an empty cart opens checkout step one.
+- **Suggestion:** Disable the button, or show a message such as "Your cart is empty".
+- **Reason:** An order without items makes no sense.
+- **Question:** Should the button be disabled or hidden, or should it show an error?
