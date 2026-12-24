@@ -12,7 +12,7 @@ export class Header {
     this.shoppingCartBadge = page.getByTestId("shopping-cart-badge");
     this.shoppingCartLink = page.getByTestId("shopping-cart-link");
     this.menuButton = page.getByRole("button", { name: "Open Menu" });
-    this.logoutButton = page.getByTestId("logout-sidebar-link")
+    this.logoutButton = page.getByTestId("logout-sidebar-link");
   }
 
   async gotoCart() {

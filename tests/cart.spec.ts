@@ -107,20 +107,20 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItemNames).toHaveText(expectedNames);
   });
 
-  test("cart keeps item after reload", async({ page }) => {
+  test("cart keeps items after reload", async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await page.reload();
     await verifyCart(page, addedItems);
   });
 
-  test("cart keeps item after logout and login", async({ page }) => {
+  test("cart keeps items after logout and login", async ({ page }) => {
     const addedItems = await addTwoItemsAndOpenCart();
     await verifyCart(page, addedItems);
     await cartPage.header.logout();
-    await expect(page).toHaveURL('/');
+    await expect(loginPage.loginButton).toBeVisible();
     await loginPage.login(users.STANDARD_USER.username, users.STANDARD_USER.password);    
-    await expect(page).toHaveURL('inventory.html');
+    await expect(page).toHaveURL(/inventory\.html/);
     await inventoryPage.header.gotoCart();
     await verifyCart(page, addedItems);
   });
