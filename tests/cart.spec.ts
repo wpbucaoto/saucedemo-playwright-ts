@@ -161,3 +161,32 @@ test.describe("Cart Functionality", () => {
     await expect(cartPage.cartItems).toHaveCount(0);
   });
 });
+
+test.describe("Checkout with empty cart", () => {
+
+    let loginPage: LoginPage;
+    let inventoryPage: InventoryPage;
+    let cartPage: CartPage;
+    test("user is not allowed to checkout an empty cart", async ({ page }) => {
+
+      loginPage = new LoginPage(page);
+      await loginPage.goto();
+      await loginPage.login(
+        users.STANDARD_USER.username,
+        users.STANDARD_USER.password,
+      );
+      await expect(page).toHaveURL(/inventory\.html/);
+      inventoryPage = new InventoryPage(page);
+      await inventoryPage.header.gotoCart();
+      await expect(page).toHaveURL(/cart\.html/);
+
+      cartPage = new CartPage(page)
+      await expect(cartPage.checkoutButton).toBeVisible();
+      await expect(cartPage.cartItems).toHaveCount(0);
+      await cartPage.checkoutButton.click();
+
+      test.fail(); // known bug, see README
+      await expect(page).toHaveURL(/cart\.html/);
+
+  });
+});
