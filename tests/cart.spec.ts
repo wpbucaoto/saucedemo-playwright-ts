@@ -125,7 +125,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems);
   });
 
-  test("removed items stays removed after reload", async ({page}) => {
+  test("removed item stays removed after reload", async ({page}) => {
     const [firstItemName, secondItemName] = await addTwoItemsAndOpenCart();
     await verifyCart(page,[firstItemName, secondItemName]);
     await cartPage.removeFirstItemFromCart();
