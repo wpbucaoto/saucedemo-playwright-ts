@@ -126,14 +126,12 @@ test.describe("Cart Functionality", () => {
   });
 
   test("removed items stays removed after reload", async ({page}) => {
-    const addedItems = await addTwoItemsAndOpenCart();
-    await verifyCart(page, addedItems);
-    await page.goto('inventory.html')
-    await inventoryPage.addItemToCart(2);
-    await inventoryPage.removeItemFromCart(2);
-    await inventoryPage.header.gotoCart();
+    const [firstItemName, secondItemName] = await addTwoItemsAndOpenCart();
+    await verifyCart(page,[firstItemName, secondItemName]);
+    await cartPage.removeFirstItemFromCart();
+    await verifyCart(page,[secondItemName]);
     await page.reload();
-    await verifyCart(page, addedItems);
+    await verifyCart(page,[secondItemName]);
   })
 
   test("cart keeps items after session cookie is cleared", async ({page}) => {
