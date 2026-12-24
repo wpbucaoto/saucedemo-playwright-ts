@@ -2,9 +2,15 @@ import { PASSWORD } from './users';
 
 export const invalidLogins = [
   {
-    case: 'invalid username and password',
+    case: 'invalid username',
     username: 'invalid_user',
     password: PASSWORD,
+    expectedErrorMessage: 'Epic sadface: Username and password do not match any user in this service',
+  },
+  {
+    case: 'invalid password',
+    username: 'standard_user',
+    password: 'wrong_pass123',
     expectedErrorMessage: 'Epic sadface: Username and password do not match any user in this service',
   },
   {
