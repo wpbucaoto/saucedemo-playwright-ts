@@ -13,7 +13,7 @@ test.describe("Login", () => {
     await expect(page).toHaveTitle(/Swag Labs/);
   });
 
-  test("standard user is redirected to Inventory page", async ({ page }) => {
+  test("standard user is redirected to Inventory page", { tag: '@mobile' }, async ({ page }) => {
     // Fill in the username and password fields with standard_user credentials.
     await loginPage.login(users.STANDARD_USER.username, users.STANDARD_USER.password);    
     // Expect the user to be redirected to the inventory page after successful login.
