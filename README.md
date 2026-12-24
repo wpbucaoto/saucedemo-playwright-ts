@@ -8,64 +8,70 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 - **Language:** TypeScript
 - **Target Application:** https://www.saucedemo.com/
 
-## Project Structure
+## Project structure
 
 ```text
 .
+├── .github/workflows/   # CI: runs the tests on GitHub Actions
 ├── helpers/             # Reusable helper functions
-├── pages/               # Page Objects
-├── tests/               # Test specifications
-├── test-data/           # Reusable test data
-├── playwright.config.ts # Playwright configuration (uses data-test as testIdAttribute)
-├── package.json
-└── README.md
+├── pages/               # Page objects: locators and actions
+├── test-data/           # Users and input data
+├── tests/               # Test specs, one per feature: steps and assertions
+├── playwright.config.ts # Browsers, base URL, traces
+└── tsconfig.json        # TypeScript settings for the type check
 ```
 
-## Planned Regression Scope
+## Test coverage
 
-- **Login:** standard user (valid login), locked-out user, and others (eg. problem_user, performance_glitch_user)
-- **Inventory:** Product listing and sorting (name / price)
-- **Cart:** Adding, removing, and verifying cart items
-- **Checkout:** End-to-end checkout flow and form validation
-- **Menu:** Options in the Burger-Menu of the site upon login
-
-## AI-assisted Testing
-
-I applied **Claude** across the development cycle, from test design to failure analysis, while keeping ownership of the test strategy. It widened the set of options and gave a second review; I set the standards the suite follows, including the locator priority and how behaviour is verified.
-
-| Area | How Claude helped |
+| Area | Covered |
 | --- | --- |
-| **Coding** | Suggested refactorings, reviewed code before merge, and helped debug and explain errors |
-| **Testing** | Brainstormed test cases, drafted test code, helped fix flaky tests, and reviewed assertions and coverage |
-| **CI/CD** | Explained the GitHub Actions workflow and helped diagnose failed runs |
+| **Login** | Valid login, locked-out user, slow user (`performance_glitch_user`), unknown username, wrong password, missing input |
+| **Access control** | Protected pages cannot be opened without login |
+| **Inventory** | Sorting by name and price, price format, `Add to cart` / `Remove` toggle |
+| **Cart** | Add and remove items, continue shopping, price format, same names and prices as on the Inventory page, cart contents after reload, after logout/login and after the session cookie is cleared |
+| **Checkout** | Complete order, missing fields, cancel on both steps, item total equals the sum of item prices, total equals item total plus tax, order PDF download |
 
-### My decisions
-- **Locator priority:** `getByTestId` first, then user-facing locators (see [Workflow & Conventions](#workflow--conventions)).
-- **Testing approach:** for example, how to verify the `Add to cart` / `Remove` toggle: check the button state before and after each click, and confirm that removing one item leaves the others in the cart.
+### Not covered
 
-## Setup & Installation
+| Area | Reason |
+| --- | --- |
+| Product detail page | Planned, lower risk than cart and checkout |
+| Burger menu (except logout) | Lower risk than cart and checkout |
+| Tax rate | The test checks that the tax is added correctly, not that the rate is right. SauceDemo does not document a rate |
+| Content of the order PDF | Only the file name and file size are checked, not the items or the total |
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Install Playwright browsers:
-   ```bash
-   npx playwright install
-   ```
 
-## Running Tests
+### Design Decisions
+
+- **Locators:** `getByTestId` first, then user-facing locators such as `getByRole`. SauceDemo has stable `data-test` attributes, and `testIdAttribute` in the config points to them.
+- **Page objects:** They hold locators and actions. Assertions stay in the tests, so each test shows what it checks.
+- **Waiting:** No fixed waits. Assertions such as `toHaveText` retry until the page is ready.
+- **Unclear behaviour or bug:** If the behaviour is unclear, the test checks what the site does now and the question is noted here. If it is clearly a bug, the test checks the correct behaviour and uses `test.fail()`.
+- **Checking the tests:** A test is only useful if it can fail. I broke tests on purpose to see them fail. The branch [`experiment/mutation-check`](https://github.com/wpbucaoto/saucedemo-playwright-ts/tree/experiment/mutation-check) shows this for tests added up to PR #23. For later tests, see the "Testing" section of each pull request.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org/) (LTS version).
 
 ```bash
-# Run all tests (headless)
-npx playwright test
-
-# Run tests with interactive UI mode
-npx playwright test --ui
-
-# Open the HTML test report
-npx playwright show-report
+git clone https://github.com/wpbucaoto/saucedemo-playwright-ts.git
+cd saucedemo-playwright-ts
+npm ci
+npx playwright install
+npm test
 ```
+
+### Running Tests
+
+**Note:** npm test runs the test script in package.json, which is playwright test. It does the same as npx playwright test. Options for Playwright go after --.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run all tests in all three browsers (headless) |
+| `npm test -- --project=chromium` | Run all tests in one browser |
+| `npm run test:ui` | Open Playwright's interactive UI mode |
+| `npm run report` | Open the HTML report of the last run |
+| `npm run typecheck` | Check the TypeScript types |
 
 ## Workflow & Conventions
 
@@ -90,29 +96,40 @@ Following [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `t
 | `docs` | Documentation updates | `docs: add AI usage section` |
 | `chore` | Configuration, dependencies and upkeep | `chore: update Playwright config` |
 
-### Locators
+### AI-assisted Testing
 
-Dedicated test locator (`getByTestId`) is preferred first, followed by User-facing locators (`getByRole`, `getByLabel`). Note: `getByTestId` is configured to match SauceDemo's `data-test` attribute.
+I applied **Claude** across the development cycle, from test design to failure analysis, while keeping ownership of the test strategy. It widened the set of options and gave a second review; I set the standards the suite follows, including the locator priority and how behaviour is verified.
+
+| Area | How Claude helped |
+| --- | --- |
+| **Coding** | Suggested refactorings, reviewed code before merge, and helped debug and explain errors |
+| **Testing** | Brainstormed test cases, drafted test code, helped fix flaky tests, and reviewed assertions and coverage |
+| **CI/CD** | Explained the GitHub Actions workflow and helped diagnose failed runs |
+
+## Known bugs
+
+Both bugs have a test that describes the **correct** behaviour and is marked with `test.fail()`. Playwright expects these tests to fail, so the run stays green. When a bug is fixed, its test is reported as failed, which is the signal to remove `test.fail()`.
+
+### Cart leaks to another user in the same browser
+
+- **Steps:** Log in as `standard_user`, add items, log out, then log in as `problem_user` and open the cart.
+- **Expected:** The cart is empty.
+- **Actual:** The cart shows the items of the first user.
+- **Impact:** On a shared computer, users can see and order items that someone else chose.
+- **Question:** Is the cart meant to be tied to the browser or to the user?
+
+### Checkout is possible with an empty cart
+
+- **Steps:** Log in, open the empty cart and click **Checkout**.
+- **Expected:** The user cannot start the checkout.
+- **Actual:** Checkout step one opens.
+- **Impact:** Users can start an order that has no items.
+- **Question:** Should the button be disabled or hidden, or should it show an error?
 
 ## Open questions
 
-### Improvement: Cancel on Checkout Overview returns to Products
+### Cancel on the Checkout Overview returns to Products
 
-- **Actual:** Cancel on step two (overview) goes to `/inventory.html`. Cancel on step one goes to the cart.
-- **Suggestion:** Return to the cart, or add separate "Edit cart" and "Edit details" links.
-- **Reason:** Users may want to correct their order. The two Cancel buttons also behave differently.
-- **Question:** Is this intended?
-
-### Bug: Cart leaks to another user in the same browser
-
-- **Actual:** After one user logs out, the next user in the same browser sees their cart items.
-- **Suggestion:** Save the cart per user, or clear it when a different user logs in.
-- **Reason:** On a shared computer, users can see and order items that someone else chose.
-- **Question:** Is the cart meant to be tied to the browser or to the user?
-
-### Bug: Checkout is possible with an empty cart
-
-- **Actual:** Clicking Checkout on an empty cart opens checkout step one.
-- **Suggestion:** Disable the button, or show a message such as "Your cart is empty".
-- **Reason:** An order without items makes no sense.
-- **Question:** Should the button be disabled or hidden, or should it show an error?
+- **Actual:** Cancel on step one goes to the cart. Cancel on step two (overview) goes to `/inventory.html`.
+- **Suggestion:** Return to the cart, or add separate "Edit cart" and "Edit details" links, so users can correct their order.
+- **Test:** It is unclear whether this is intended, so the test checks the current behaviour.
