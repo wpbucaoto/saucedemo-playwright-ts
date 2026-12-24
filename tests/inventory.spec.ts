@@ -18,6 +18,7 @@ test.describe("Inventory Page", () => {
     test('sorts by name Z to A', async () => {
         // Select 'za' in the sort dropdown and Read all item names
         await inventoryPage.sortBy('za');
+        await expect(inventoryPage.itemNames).toHaveCount(6);
         // Verify the item Names are sorted in descending order by making a sorted copy and expect toEqual the original list
         const itemNamesArray = await inventoryPage.itemNames.allTextContents();
         const sortedItemNamesArray = [...itemNamesArray].sort((a, b) => b.localeCompare(a));
@@ -28,6 +29,7 @@ test.describe("Inventory Page", () => {
         // Select first 'za' and then select 'az' in the sort dropdown and Read all item names
         await inventoryPage.sortBy('za');
         await inventoryPage.sortBy('az');
+        await expect(inventoryPage.itemNames).toHaveCount(6);
         // Verify the item Names are sorted in ascending order by making a sorted copy and expect toEqual the original list
         const itemNamesArray = await inventoryPage.itemNames.allTextContents();
         const sortedItemNamesArray = [...itemNamesArray].sort((a, b) => a.localeCompare(b));
