@@ -2,14 +2,13 @@
   "name": "saucedemo-playwright-ts",
   "version": "1.0.0",
   "description": "Playwright + TypeScript regression tests for saucedemo.com",
-  "main": "index.js",
   "scripts": {
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"
   },
   "keywords": [],
-  "author": "",
+  "author": "Wilson Bucaoto",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
