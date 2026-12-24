@@ -1,4 +1,5 @@
 # SauceDemo Playwright Regression Suite
+[![Playwright Tests](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml)
 
 Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) built with **Playwright** and **TypeScript**.
 
@@ -17,7 +18,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 ├── pages/               # Page objects: locators and actions
 ├── test-data/           # Users and input data
 ├── tests/               # Test specs, one per feature: steps and assertions
-├── playwright.config.ts # Browsers, base URL, traces
+├── playwright.config.ts # Browsers, emulated mobile devices, base URL, traces
 └── tsconfig.json        # TypeScript settings for the type check
 ```
 
@@ -30,6 +31,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 | **Inventory** | Sorting by name and price, price format, `Add to cart` / `Remove` toggle |
 | **Cart** | Add and remove items, continue shopping, price format, same names and prices as on the Inventory page, cart contents after reload, after logout/login and after the session cookie is cleared |
 | **Checkout** | Complete order, missing fields, cancel on both steps, item total equals the sum of item prices, total equals item total plus tax, order PDF download |
+| **Mobile** | Main login, cart and checkout tests on two emulated phones: Galaxy A55 (Chromium) and iPhone 17 (WebKit) |
 
 ### Not covered
 
@@ -39,6 +41,8 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 | Burger menu (except logout) | Lower risk than cart and checkout |
 | Tax rate | The test checks that the tax is added correctly, not that the rate is right. SauceDemo does not document a rate |
 | Content of the order PDF | Only the file name and file size are checked, not the items or the total |
+| Real phones | Mobile tests use Playwright's emulation (screen size, touch, user agent), not real devices |
+| Accessibility and visual design | Not automated yet. The focus is on how the shop works |
 
 
 ### Design Decisions
@@ -46,6 +50,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 - **Locators:** `getByTestId` first, then user-facing locators such as `getByRole`. SauceDemo has stable `data-test` attributes, and `testIdAttribute` in the config points to them.
 - **Page objects:** They hold locators and actions. Assertions stay in the tests, so each test shows what it checks.
 - **Waiting:** No fixed waits. Assertions such as `toHaveText` retry until the page is ready.
+- **Mobile:** Only tests tagged `@mobile` run on the phones. They cover the most important user paths. Checks such as sorting and price format should not depend on the screen size, so they run on desktop only.
 - **Unclear behaviour or bug:** If the behaviour is unclear, the test checks what the site does now and the question is noted here. If it is clearly a bug, the test checks the correct behaviour and uses `test.fail()`.
 - **Checking the tests:** A test is only useful if it can fail. I broke tests on purpose to see them fail. The branch [`experiment/mutation-check`](https://github.com/wpbucaoto/saucedemo-playwright-ts/tree/experiment/mutation-check) shows this for tests added up to PR #23. For later tests, see the "Testing" section of each pull request.
 
