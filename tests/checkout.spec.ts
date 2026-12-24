@@ -101,6 +101,23 @@ test.describe("Checkout", () => {
         expect(parsePrice(itemTotalText)).toBeCloseTo(sumPrices(priceTexts), 2);
     })
 
+    test("total in checkout equals total of item prices plus tax", async ({ page }) => {
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
+        await expect(page).toHaveURL('/checkout-step-two.html');
+
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        // retrying assertion: waits until 2 prices are shown, needed since allTextContents() doesn't wait
+        await expect(checkoutOverviewPage.itemPrices).toHaveCount(2);
+        const itemTotal = parsePrice(await checkoutOverviewPage.itemTotal.innerText());
+        const tax = parsePrice(await checkoutOverviewPage.tax.innerText());
+        const total = parsePrice(await checkoutOverviewPage.itemTotalWithTax.innerText());
+        
+        expect(tax).toBeGreaterThan(0);
+        // compare the two numbers, to 2 decimal places
+        expect(total).toBeCloseTo(itemTotal + tax, 2);
+    })
+
     test("order confirmation PDF can be downloaded", async ({ page }) => {
         await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
         await checkoutInfoPage.continueButton.click();
