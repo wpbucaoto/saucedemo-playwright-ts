@@ -45,7 +45,7 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems);
   });
 
-  test("removing items on the Cart page update the cart", async ({ page }) => {
+  test("removing items on the cart updates the Cart", async ({ page }) => {
     const firstItemName = await inventoryPage.addItemToCart(0);
     await expect(inventoryPage.header.shoppingCartBadge).toHaveText("1");
     const secondItemName = await inventoryPage.addItemToCart(1);
