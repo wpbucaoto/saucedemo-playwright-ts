@@ -125,4 +125,28 @@ test.describe("Cart Functionality", () => {
     await verifyCart(page, addedItems);
   });
 
+  test("removed items stays removed after reload", async ({page}) => {
+    const addedItems = await addTwoItemsAndOpenCart();
+    await verifyCart(page, addedItems);
+    await page.goto('inventory.html')
+    await inventoryPage.addItemToCart(2);
+    await inventoryPage.removeItemFromCart(2);
+    await inventoryPage.header.gotoCart();
+    await page.reload();
+    await verifyCart(page, addedItems);
+  })
+
+  test("cart keeps items after session cookie is cleared", async ({page}) => {
+    const addedItems = await addTwoItemsAndOpenCart();
+    await verifyCart(page, addedItems);
+    await page.context().clearCookies({ name: "session-username" });    
+    await page.reload();
+    // clearing cookies should logout current user, but keeps the item in cart for next login
+    await expect(loginPage.loginButton).toBeVisible();
+  
+    await loginPage.login(users.STANDARD_USER.username, users.STANDARD_USER.password);    
+    await expect(page).toHaveURL(/inventory\.html/);
+    await inventoryPage.header.gotoCart();
+    await verifyCart(page, addedItems);
+  })
 });
