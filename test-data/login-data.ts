@@ -1,4 +1,4 @@
-import { PASSWORD } from './users.ts';
+import { PASSWORD } from './users';
 
 export const invalidLogins = [
   {
