@@ -1,6 +1,6 @@
 # SauceDemo Playwright Regression Suite
 
-Deutsch | [English](README.de.md)
+Deutsch | [English](README.md)
 
 [![Playwright Tests](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml)
 
