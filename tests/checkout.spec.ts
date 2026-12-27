@@ -17,6 +17,8 @@ test.describe("Checkout", () => {
     let checkoutInfoPage: CheckoutInfoPage;
     let checkoutOverviewPage: CheckoutOverviewPage;
     let checkoutSuccessPage: CheckoutSuccessPage;
+    let expectedNames: string[];
+    let expectedPrices: string[];
 
     test.beforeEach(async ({ page }) => {
         loginPage = new LoginPage(page);
@@ -28,8 +30,13 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/inventory.html')
 
         inventoryPage = new InventoryPage(page);
-        await inventoryPage.addItemToCart(0);
-        await inventoryPage.addItemToCart(1);
+        // remember what the customer picked, to compare it with the checkout overview
+        expectedNames = [];
+        expectedPrices = [];
+        for (const index of [0, 1]) {
+            expectedPrices.push(await inventoryPage.getItemPrice(index));
+            expectedNames.push(await inventoryPage.addItemToCart(index));
+        }
         await inventoryPage.header.gotoCart();
         await expect(page).toHaveURL('/cart.html');
         
@@ -85,6 +92,16 @@ test.describe("Checkout", () => {
         await expect(page).toHaveURL('/inventory.html');
         // check that there are still two items in the cart (added during the beforeEach)
         await expect(inventoryPage.header.shoppingCartBadge).toHaveText('2');
+    })
+
+    test("checkout overview shows the same names and prices as the Inventory page", { tag: '@mobile' }, async ({ page }) => {
+        await checkoutInfoPage.fillCustomerInfo(validCustomer.firstName, validCustomer.lastName, validCustomer.zipCode);
+        await checkoutInfoPage.continueButton.click();
+        await expect(page).toHaveURL('/checkout-step-two.html');
+
+        checkoutOverviewPage = new CheckoutOverviewPage(page);
+        await expect(checkoutOverviewPage.itemNames).toHaveText(expectedNames);
+        await expect(checkoutOverviewPage.itemPrices).toHaveText(expectedPrices);
     })
 
     test("item total in checkout equals the sum of item prices", async ({ page }) => {
