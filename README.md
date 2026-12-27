@@ -20,7 +20,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 | Severity | Risk | Effect |
 | --- | --- | --- |
 | **High** | [The cart leaks to another user](#cart-leaks-to-another-user-in-the-same-browser) | On a shared computer, a user can see and order items that someone else chose |
-| **High** | [An order can be finished after Reset App State](#order-can-be-finished-after-reset-app-state) | The shop can receive orders that do not match the cart |
+| **Medium** | [An order can be finished after Reset App State](#order-can-be-finished-after-reset-app-state) | The shop can receive orders that do not match the cart |
 | **Medium** | [Checkout is possible with an empty cart](#checkout-is-possible-with-an-empty-cart) | Customers can start an order without items |
 
 Severity is my assessment. A green test run does not mean that there are no bugs.
