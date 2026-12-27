@@ -1,4 +1,7 @@
 # SauceDemo Playwright Regression Suite
+
+[Deutsch](README.de.md) | English
+
 [![Playwright Tests](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/wpbucaoto/saucedemo-playwright-ts/actions/workflows/playwright.yml)
 
 Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) built with **Playwright** and **TypeScript**.
@@ -8,6 +11,9 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 - **Test Framework:** Playwright (`@playwright/test`)
 - **Language:** TypeScript
 - **Target Application:** https://www.saucedemo.com/
+
+## Test report
+[HTML report of the latest test run](https://wpbucaoto.github.io/saucedemo-playwright-ts/)
 
 ## Project structure
 
@@ -110,6 +116,7 @@ I applied **Claude** across the development cycle, from test design to failure a
 | **Coding** | Suggested refactorings, reviewed code before merge, and helped debug and explain errors |
 | **Testing** | Brainstormed test cases, drafted test code, helped fix flaky tests, and reviewed assertions and coverage |
 | **CI/CD** | Explained the GitHub Actions workflow and helped diagnose failed runs |
+| **Documentation** | Drafted the README and its German version. I check the content using my own knowledge |
 
 ## Known bugs
 
