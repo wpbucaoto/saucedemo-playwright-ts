@@ -20,4 +20,14 @@ test.describe("Menu", () => {
         await inventoryPage.header.aboutLink.click();
         await expect(page).toHaveURL('https://saucelabs.com/');
     });
+
+    test("Logout logs the user out", async ({ page }) => {
+        await inventoryPage.header.logout();
+        await expect(page).toHaveURL('/');
+        await expect(loginPage.loginButton).toBeVisible();
+
+        // the protected page must not open again
+        await page.goto('/inventory.html');
+        await expect(loginPage.errorMessage).toContainText("when you are logged in");
+    });
 });
