@@ -6,6 +6,8 @@ export class Header {
   readonly shoppingCartLink: Locator;
   readonly menuButton: Locator;
   readonly logoutButton: Locator;
+  readonly aboutLink: Locator;
+  readonly resetButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -13,6 +15,8 @@ export class Header {
     this.shoppingCartLink = page.getByTestId("shopping-cart-link");
     this.menuButton = page.getByRole("button", { name: "Open Menu" });
     this.logoutButton = page.getByTestId("logout-sidebar-link");
+    this.aboutLink = page.getByTestId("about-sidebar-link");
+    this.resetButton = page.getByTestId("reset-sidebar-link");
   }
 
   async gotoCart() {
