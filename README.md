@@ -15,6 +15,16 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 ## Test report
 [HTML report of the latest test run](https://wpbucaoto.github.io/saucedemo-playwright-ts/)
 
+## Risks for the shop owner
+
+| Severity | Risk | Effect |
+| --- | --- | --- |
+| **High** | [The cart leaks to another user](#cart-leaks-to-another-user-in-the-same-browser) | On a shared computer, a user can see and order items that someone else chose |
+| **High** | [An order can be finished after Reset App State](#order-can-be-finished-after-reset-app-state) | The shop can receive orders that do not match the cart |
+| **Medium** | [Checkout is possible with an empty cart](#checkout-is-possible-with-an-empty-cart) | Customers can start an order without items |
+
+Severity is my assessment. A green test run does not mean that there are no bugs.
+
 ## Project structure
 
 ```text
@@ -23,7 +33,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 ├── helpers/             # Reusable helper functions
 ├── pages/               # Page objects: locators and actions
 ├── test-data/           # Users and input data
-├── tests/               # Test specs, one per feature: steps and assertions
+├── tests/               # Test specs, grouped by feature: steps and assertions
 ├── playwright.config.ts # Browsers, emulated mobile devices, base URL, traces
 └── tsconfig.json        # TypeScript settings for the type check
 ```
@@ -32,8 +42,9 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 
 | Area | Covered |
 | --- | --- |
-| **Login** | Valid login, locked-out user, slow user (`performance_glitch_user`), unknown username, wrong password, missing input |
+| **Login** | Successful login, locked-out user, slow user (`performance_glitch_user`), unknown username, wrong password, missing input |
 | **Access control** | Protected pages cannot be opened without login |
+| **Menu** | About leads to the Sauce Labs website, Logout logs the user out |
 | **Inventory** | Sorting by name and price, price format, `Add to cart` / `Remove` toggle |
 | **Cart** | Add and remove items, continue shopping, price format, same names and prices as on the Inventory page, cart contents after reload, after logout/login and after the session cookie is cleared |
 | **Checkout** | Complete order, missing fields, cancel on both steps, item total equals the sum of item prices, total equals item total plus tax, order PDF download |
@@ -44,7 +55,7 @@ Automated regression test suite for [SauceDemo](https://www.saucedemo.com/) buil
 | Area | Reason |
 | --- | --- |
 | Product detail page | Planned, lower risk than cart and checkout |
-| Burger menu (except logout) | Lower risk than cart and checkout |
+| Menu: All Items and Reset App State | Lower risk than cart and checkout. A bug in Reset App State is listed under Known bugs |
 | Tax rate | The test checks that the tax is added correctly, not that the rate is right. SauceDemo does not document a rate |
 | Content of the order PDF | Only the file name and file size are checked, not the items or the total |
 | Real phones | Mobile tests use Playwright's emulation (screen size, touch, user agent), not real devices |
@@ -78,7 +89,7 @@ npm test
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Run all tests in all three browsers (headless) |
+| `npm test` | Run all tests on all configured browsers and emulated phones (headless) |
 | `npm test -- --project=chromium` | Run all tests in one browser |
 | `npm run test:ui` | Open Playwright's interactive UI mode |
 | `npm run report` | Open the HTML report of the last run |
@@ -120,7 +131,7 @@ I applied **Claude** across the development cycle, from test design to failure a
 
 ## Known bugs
 
-Both bugs have a test that describes the **correct** behaviour and is marked with `test.fail()`. Playwright expects these tests to fail, so the run stays green. When a bug is fixed, its test is reported as failed, which is the signal to remove `test.fail()`.
+The first two bugs each have a test that describes the **correct** behaviour and is marked with `test.fail()`. Playwright expects these tests to fail, so the run stays green. When a bug is fixed, its test passes unexpectedly and Playwright reports it as failed. That is the signal to remove `test.fail()`. The third bug was found manually and has no test yet.
 
 ### Cart leaks to another user in the same browser
 
@@ -137,6 +148,14 @@ Both bugs have a test that describes the **correct** behaviour and is marked wit
 - **Actual:** Checkout step one opens.
 - **Impact:** Users can start an order that has no items.
 - **Question:** Should the button be disabled or hidden, or should it show an error?
+
+### Order can be finished after Reset App State
+
+- **Steps:** Add items, go to the checkout overview, open the menu, click **Reset App State**, then click **Finish**.
+- **Expected:** The order cannot be completed, because the cart is empty.
+- **Actual:** The cart is cleared, but the order can still be completed.
+- **Impact:** The shop can receive orders that do not match the cart.
+- **Question:** Should Reset leave the checkout, or should Finish check the cart again?
 
 ## Open questions
 

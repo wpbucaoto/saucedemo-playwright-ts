@@ -15,6 +15,16 @@ Automatisierte Regressionstests für [SauceDemo](https://www.saucedemo.com/) mit
 ## Testbericht
 [HTML-Report des letzten Testlaufs](https://wpbucaoto.github.io/saucedemo-playwright-ts/)
 
+## Risiken für den Shop-Inhaber
+
+| Schweregrad | Risiko | Auswirkung |
+| --- | --- | --- |
+| **Hoch** | [Ein anderer Benutzer sieht den Warenkorb](#ein-anderer-benutzer-sieht-im-selben-browser-den-warenkorb) | An einem gemeinsam genutzten Computer kann ein Benutzer Artikel sehen und bestellen, die jemand anderes ausgewählt hat |
+| **Mittel** | [Bestellung lässt sich nach Reset App State abschließen](#bestellung-lässt-sich-nach-reset-app-state-abschließen) | Der Shop kann Bestellungen erhalten, die nicht zum Warenkorb passen |
+| **Mittel** | [Checkout ist mit leerem Warenkorb möglich](#checkout-ist-mit-leerem-warenkorb-möglich) | Kunden können eine Bestellung ohne Artikel beginnen |
+
+Die Einstufung ist meine Einschätzung. Ein grüner Testlauf bedeutet nicht, dass es keine Bugs gibt.
+
 ## Projektstruktur
 
 ```text
@@ -23,7 +33,7 @@ Automatisierte Regressionstests für [SauceDemo](https://www.saucedemo.com/) mit
 ├── helpers/             # Wiederverwendbare Hilfsfunktionen
 ├── pages/               # Page Objects: Locators und Aktionen
 ├── test-data/           # Benutzer und Eingabedaten
-├── tests/               # Test-Specs, eine pro Funktion: Schritte und Assertions
+├── tests/               # Test-Specs, nach Funktion gegliedert: Schritte und Assertions
 ├── playwright.config.ts # Browser, emulierte Mobilgeräte, Base-URL, Traces
 └── tsconfig.json        # TypeScript-Einstellungen für die Typprüfung
 ```
@@ -32,32 +42,33 @@ Automatisierte Regressionstests für [SauceDemo](https://www.saucedemo.com/) mit
 
 | Bereich | Abgedeckt |
 | --- | --- |
-| **Login** | Gültiger Login, gesperrter Benutzer, langsamer Benutzer (`performance_glitch_user`), unbekannter Benutzername, falsches Passwort, fehlende Eingaben |
+| **Login** | Erfolgreicher Login, gesperrter Benutzer, Benutzer mit verzögerten Ladezeiten (`performance_glitch_user`), unbekannter Benutzername, falsches Passwort, fehlende Eingaben |
 | **Zugriffsschutz** | Geschützte Seiten lassen sich nicht ohne Login öffnen |
-| **Produktübersicht** | Sortierung nach Name und Preis, Preisformat, Wechsel zwischen `Add to cart` und `Remove` |
-| **Warenkorb** | Artikel hinzufügen und entfernen, weiter einkaufen, Preisformat, gleiche Namen und Preise wie in der Produktübersicht, Inhalt nach Neuladen, nach Logout/Login und nach dem Löschen des Session-Cookies |
-| **Checkout** | Bestellung abschließen, fehlende Felder, Abbrechen in beiden Schritten, Zwischensumme entspricht der Summe der Artikelpreise, Gesamtbetrag entspricht Zwischensumme plus Steuer, Download der Bestellung als PDF |
-| **Mobil** | Die wichtigsten Tests für Login, Warenkorb und Checkout auf zwei emulierten Smartphones: Galaxy A55 (Chromium) und iPhone 17 (WebKit) |
+| **Menü** | „About“ führt zur Website von Sauce Labs, „Logout“ meldet den Benutzer ab |
+| **Produktübersicht** | Sortierung nach Namen und Preis, Preisformat, Wechsel zwischen `Add to cart` und `Remove` |
+| **Warenkorb** | Artikel hinzufügen und entfernen, weiter einkaufen, Preisformat, Übereinstimmung von Namen und Preisen mit der Produktübersicht, Warenkorbinhalt nach erneutem Laden der Seite, nach Logout/Login und nach dem Löschen des Session-Cookies |
+| **Checkout** | Bestellung abschließen, fehlende Felder, Abbruch in beiden Schritten, Zwischensumme entspricht der Summe der Artikelpreise, Gesamtbetrag entspricht Zwischensumme plus Steuer, Download der Bestellung als PDF |
+| **Mobile Tests** | Die wichtigsten Tests für Login, Warenkorb und Checkout auf zwei emulierten Smartphones: Galaxy A55 (Chromium) und iPhone 17 (WebKit) |
 
 ### Nicht abgedeckt
 
 | Bereich | Grund |
 | --- | --- |
-| Produktdetailseite | Geplant, geringeres Risiko als Warenkorb und Checkout |
-| Burger-Menü (außer Logout) | Geringeres Risiko als Warenkorb und Checkout |
-| Steuersatz | Der Test prüft, ob die Steuer korrekt addiert wird, nicht ob der Satz stimmt. SauceDemo dokumentiert keinen Steuersatz |
-| Inhalt der Bestell-PDF | Geprüft werden nur Dateiname und Dateigröße, nicht Artikel oder Gesamtbetrag |
+| Produktdetailseite | Geplant, aber mit geringerem Risiko verbunden als Warenkorb und Checkout |
+| Menü: All Items und Reset App State | Geringeres Risiko als Warenkorb und Checkout. Ein Bug bei Reset App State steht unter „Bekannte Bugs“ |
+| Steuersatz | Der Test prüft, ob die Steuer korrekt addiert wird, nicht, ob der Steuersatz korrekt ist. SauceDemo dokumentiert keinen Steuersatz |
+| Inhalt der Bestell-PDF | Geprüft werden nur Dateiname und Dateigröße, nicht jedoch die Artikel oder der Gesamtbetrag |
 | Echte Smartphones | Die mobilen Tests nutzen die Emulation von Playwright (Bildschirmgröße, Touch, User Agent), keine echten Geräte |
-| Barrierefreiheit und visuelles Design | Noch nicht automatisiert. Der Fokus liegt auf der Funktion des Shops |
+| Barrierefreiheit und visuelles Design | Noch nicht automatisiert. Der Fokus liegt auf der Funktionalität des Shops |
 
 ### Designentscheidungen
 
-- **Locators:** Zuerst `getByTestId`, danach benutzernahe Locators wie `getByRole`. SauceDemo hat stabile `data-test`-Attribute, auf die `testIdAttribute` in der Konfiguration verweist.
-- **Page Objects:** Sie enthalten Locators und Aktionen. Die Assertions bleiben in den Tests, damit jeder Test zeigt, was er prüft.
-- **Warten:** Keine festen Wartezeiten. Assertions wie `toHaveText` wiederholen die Prüfung, bis die Seite bereit ist.
-- **Mobil:** Auf den Smartphones laufen nur Tests mit dem Tag `@mobile`. Sie decken die wichtigsten Benutzerwege ab. Prüfungen wie Sortierung und Preisformat sollten nicht von der Bildschirmgröße abhängen und laufen deshalb nur auf dem Desktop.
-- **Unklares Verhalten oder Bug:** Ist das Verhalten unklar, prüft der Test den Ist-Zustand, und die Frage wird hier notiert. Ist es eindeutig ein Bug, prüft der Test das korrekte Verhalten und verwendet `test.fail()`.
-- **Prüfung der Tests:** Ein Test ist nur nützlich, wenn er fehlschlagen kann. Ich habe absichtlich Fehler eingebaut, um die Tests fehlschlagen zu sehen. Der Branch [`experiment/mutation-check`](https://github.com/wpbucaoto/saucedemo-playwright-ts/tree/experiment/mutation-check) zeigt das für die Tests bis PR #23. Für spätere Tests siehe den Abschnitt „Testing“ im jeweiligen Pull Request.
+- **Locators:** Ich bevorzuge `getByTestId`, gefolgt von semantischen Locators wie `getByRole`. SauceDemo verwendet stabile `data-test`-Attribute, die in der Playwright-Konfiguration über `testIdAttribute` festgelegt sind.
+- **Page Objects:** Sie enthalten Locators und Aktionen. Die Assertions bleiben in den Tests, damit direkt ersichtlich ist, welches Verhalten geprüft wird.
+- **Warten:** Ich verzichte auf feste Wartezeiten. Assertions wie `toHaveText` wiederholen die Prüfung automatisch, bis die erwartete Bedingung erfüllt ist oder das Zeitlimit erreicht wird.
+- **Mobile Tests:** In den mobilen Browserprojekten werden nur Tests mit dem Tag `@mobile` ausgeführt. Sie decken die wichtigsten Benutzerabläufe ab. Da Sortierung und Preisformat unabhängig von der Bildschirmgröße funktionieren sollten, werden diese Funktionen nur auf dem Desktop getestet.
+- **Umgang mit unklarem Verhalten und Bugs:** Ist das erwartete Verhalten unklar, prüft der Test das aktuelle Verhalten. Die offene Frage wird in der README dokumentiert. Liegt eindeutig ein Bug vor, prüft der Test das korrekte Verhalten und wird mit `test.fail()` markiert.
+- **Prüfung der Tests:** Ein Test muss Fehler zuverlässig erkennen. Deshalb habe ich gezielt Fehler eingebaut und überprüft, ob die entsprechenden Tests wie erwartet fehlschlagen. Der Branch [`experiment/mutation-check`](https://github.com/wpbucaoto/saucedemo-playwright-ts/tree/experiment/mutation-check) dokumentiert diese Überprüfung für die Tests bis einschließlich PR #23. Für spätere Tests ist die Überprüfung im Abschnitt „Testing“ des jeweiligen Pull Requests dokumentiert.
 
 ## Schnellstart
 
@@ -73,11 +84,11 @@ npm test
 
 ### Tests ausführen
 
-**Hinweis:** `npm test` führt das Skript `test` aus der `package.json` aus, also `playwright test`. Das entspricht `npx playwright test`. Optionen für Playwright stehen nach `--`.
+**Hinweis:** `npm test` führt das Skript `test` aus der `package.json` aus, also `playwright test`. Das entspricht `npx playwright test`. Optionen für Playwright werden nach `--` angegeben.
 
 | Befehl | Wirkung |
 | --- | --- |
-| `npm test` | Alle Tests in allen drei Browsern ausführen (headless) |
+| `npm test` | Alle Tests in allen konfigurierten Browsern und auf den emulierten Smartphones ausführen (headless) |
 | `npm test -- --project=chromium` | Alle Tests in einem Browser ausführen |
 | `npm run test:ui` | Den interaktiven UI-Modus von Playwright öffnen |
 | `npm run report` | Den HTML-Report des letzten Testlaufs öffnen |
@@ -89,7 +100,7 @@ npm test
 
 Alle Änderungen werden auf Feature-Branches entwickelt und über Pull Requests (PRs) in `main` gemergt.
 
-Branches heißen `<type>/<short-description>`, in Kleinbuchstaben und mit Bindestrichen. Der Typ entspricht den Commit-Typen unten.
+Die Branch-Namen folgen dem Schema `<type>/<short-description>`. Sie werden kleingeschrieben, einzelne Wörter werden durch Bindestriche getrennt. Für den Typ gelten die unten aufgeführten Commit-Typen.
 
 Beispiele: `test/checkout-flow`, `fix/cart-badge-assertion`, `docs/ai-usage`
 
@@ -108,24 +119,24 @@ Die Commits folgen [Conventional Commits](https://www.conventionalcommits.org/) 
 
 ### KI-gestütztes Testen
 
-Ich habe **Claude** im gesamten Entwicklungsprozess eingesetzt, vom Testdesign bis zur Fehleranalyse. Die Verantwortung für die Teststrategie lag bei mir. Claude hat zusätzliche Optionen aufgezeigt und als zweite Review-Instanz gedient. Die Standards der Test-Suite habe ich festgelegt, einschließlich der Locator-Priorität und der Art, wie Verhalten geprüft wird.
+Ich habe **Claude** während des gesamten Entwicklungsprozesses eingesetzt – vom Testdesign bis zur Fehleranalyse. Die Verantwortung für die Teststrategie lag bei mir. Claude hat alternative Lösungsansätze aufgezeigt und als zusätzliche Review-Instanz gedient. Die Standards für die Testsuite habe ich selbst festgelegt, insbesondere die Priorisierung der Locators und die Vorgehensweise bei der Prüfung des Anwendungsverhaltens.
 
 | Bereich | Unterstützung durch Claude |
 | --- | --- |
-| **Programmierung** | Refactorings vorgeschlagen, Code vor dem Merge geprüft, beim Debuggen und Erklären von Fehlern geholfen |
-| **Testen** | Ideen für Testfälle gesammelt, Testcode entworfen, instabile Tests mit repariert, Assertions und Abdeckung geprüft |
-| **CI/CD** | Den GitHub-Actions-Workflow erklärt und bei der Analyse fehlgeschlagener Läufe geholfen |
-| **Dokumentation** | Die README und ihre deutsche Fassung entworfen. Den Inhalt prüfe ich mit meinem eigenen Fachwissen |
+| **Programmierung** | Refactorings vorgeschlagen, Code vor dem Merge geprüft und beim Debuggen sowie bei der Fehleranalyse unterstützt |
+| **Testen** | Ideen für Testfälle gesammelt, Testcode entworfen, bei der Stabilisierung von Tests geholfen sowie Assertions und Testabdeckung überprüft |
+| **CI/CD** | Den GitHub-Actions-Workflow erklärt und bei der Analyse fehlgeschlagener Testläufe unterstützt |
+| **Dokumentation** | Entwürfe für die README und ihre deutsche Fassung erstellt. Die Inhalte prüfe ich selbst anhand meines Fachwissens |
 
 ## Bekannte Bugs
 
-Für beide Bugs gibt es einen Test, der das **korrekte** Verhalten beschreibt und mit `test.fail()` markiert ist. Playwright erwartet, dass diese Tests fehlschlagen, daher bleibt der Testlauf grün. Ist ein Bug behoben, wird sein Test als fehlgeschlagen gemeldet. Dann kann `test.fail()` entfernt werden.
+Für die ersten beiden Bugs gibt es jeweils einen Test, der das **korrekte** Verhalten überprüft und mit `test.fail()` markiert ist. Da Playwright bei diesen Tests einen Fehlschlag erwartet, bleibt der Testlauf trotz der bekannten Bugs grün. Sobald ein Bug behoben ist, besteht der zugehörige Test unerwartet. Playwright wertet dies als Fehler. Anschließend kann die Markierung `test.fail()` entfernt werden. Der dritte Bug wurde manuell gefunden und hat noch keinen Test.
 
 ### Ein anderer Benutzer sieht im selben Browser den Warenkorb
 
 - **Schritte:** Als `standard_user` anmelden, Artikel hinzufügen, abmelden, dann als `problem_user` anmelden und den Warenkorb öffnen.
 - **Erwartet:** Der Warenkorb ist leer.
-- **Tatsächlich:** Der Warenkorb zeigt die Artikel des ersten Benutzers.
+- **Tatsächlich:** Der Warenkorb enthält weiterhin die Artikel des ersten Benutzers.
 - **Auswirkung:** An einem gemeinsam genutzten Computer können Benutzer Artikel sehen und bestellen, die jemand anderes ausgewählt hat.
 - **Frage:** Soll der Warenkorb an den Browser oder an den Benutzer gebunden sein?
 
@@ -133,9 +144,17 @@ Für beide Bugs gibt es einen Test, der das **korrekte** Verhalten beschreibt un
 
 - **Schritte:** Anmelden, den leeren Warenkorb öffnen und auf **Checkout** klicken.
 - **Erwartet:** Der Checkout lässt sich nicht starten.
-- **Tatsächlich:** Der erste Checkout-Schritt öffnet sich.
+- **Tatsächlich:** Der erste Schritt des Checkouts wird angezeigt.
 - **Auswirkung:** Benutzer können eine Bestellung ohne Artikel beginnen.
 - **Frage:** Soll der Button deaktiviert oder ausgeblendet werden, oder soll eine Fehlermeldung erscheinen?
+
+### Bestellung lässt sich nach Reset App State abschließen
+
+- **Schritte:** Artikel hinzufügen, zur Bestellübersicht gehen, das Menü öffnen, auf **Reset App State** und dann auf **Finish** klicken.
+- **Erwartet:** Die Bestellung lässt sich nicht abschließen, weil der Warenkorb leer ist.
+- **Tatsächlich:** Der Warenkorb wird geleert, die Bestellung lässt sich trotzdem abschließen.
+- **Auswirkung:** Der Shop kann Bestellungen erhalten, die nicht zum Warenkorb passen.
+- **Frage:** Soll Reset den Checkout verlassen, oder soll Finish den Warenkorb erneut prüfen?
 
 ## Offene Fragen
 
@@ -143,4 +162,4 @@ Für beide Bugs gibt es einen Test, der das **korrekte** Verhalten beschreibt un
 
 - **Tatsächlich:** „Cancel“ im ersten Schritt führt zum Warenkorb. „Cancel“ im zweiten Schritt (Übersicht) führt zu `/inventory.html`.
 - **Vorschlag:** Zum Warenkorb zurückkehren oder separate Links „Warenkorb bearbeiten“ und „Angaben bearbeiten“ anbieten, damit Benutzer ihre Bestellung korrigieren können.
-- **Test:** Ob das beabsichtigt ist, ist unklar. Der Test prüft daher das aktuelle Verhalten.
+- **Test:** Da unklar ist, ob dieses Verhalten beabsichtigt ist, prüft der Test das aktuelle Verhalten.
